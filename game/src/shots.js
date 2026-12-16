@@ -3,6 +3,7 @@
 import { SCENES } from './world/districts.js';
 import { SW, SH } from './art/backdrops.js';
 import { PANELS } from './ui/theme.js';
+import { PROPS } from './art/props/index.js';
 import { setProgress } from './save/progress.js';
 import { clickHunt, useHint } from './hunt/huntSession.js';
 import { createResultsScreen } from './screens/resultsScreen.js';
@@ -85,9 +86,11 @@ export function stageShot(app, name) {
     h.elapsed = Math.round(h.daylight * 0.8) - h.penalty;
     h.hint.t0 = h.elapsed - 4;
     h.lastFind = h.elapsed - 3; h.chain = 2;
-    // Shift held: the loupe looks through the fog at an unlit difference well away from the beam
+    // Shift held: the loupe looks through the fog at an unlit difference well away from the beam, one that shows
+    // painted scenery on both sides (not a prop gone from empty sky, which would read as two blank circles)
     const beam = h.diffs[h.hint.id];
-    const open = h.diffs.filter((d) => d.id !== beam.id && !h.found.some((f) => f.id === d.id));
+    const shows = (d) => d.kind !== 'missing' && d.kind !== 'added' && !PROPS[d.prop].sky;
+    const open = h.diffs.filter((d) => d.id !== beam.id && !h.found.some((f) => f.id === d.id) && shows(d));
     const far = open.sort((a, b) => Math.hypot(b.cx - beam.cx, b.cy - beam.cy) - Math.hypot(a.cx - beam.cx, a.cy - beam.cy))[0];
     const lx = Math.min(SW - 70, Math.max(70, far.cx)), ly = Math.min(SH - 70, Math.max(70, far.cy));
     Object.assign(app.mouse, { x: PANELS.left.x + lx, y: PANELS.left.y + ly, inside: true });

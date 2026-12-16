@@ -136,12 +136,26 @@ export function plantDifferences(scene, difficulty, seed) {
   const usedInst = new Set();
   const perKind = {};
   const cap = (kind) => (kind === 'detail' ? Math.ceil(want * 0.6) : Math.ceil(want * 0.3));
+  // the same change on two props of one type would read twice in the ledger ("A flower is missing" ×2):
+  // each type:change is planted once, and repeats are only a fallback when the scene could not reach `want` without them
+  const sameKey = (c, inst) => `${inst.type}:${c.kind === 'detail' ? c.tweak.id : c.kind}`;
+  const usedKeys = new Set();
+  const repeats = [];
   let guard = 0;
-  while (diffs.length < want && pool.length > 0 && guard++ < 2000) {
-    const pick = rng.weighted(pool.map((c, i) => [i, c.weight]));
-    const c = pool.splice(pick, 1)[0];
+  const nextCandidate = () => {
+    if (pool.length > 0) return pool.splice(rng.weighted(pool.map((c, i) => [i, c.weight])), 1)[0];
+    return repeats.shift();
+  };
+  while (diffs.length < want && (pool.length > 0 || repeats.length > 0) && guard++ < 2000) {
+    const fallback = pool.length === 0;
+    const c = nextCandidate();
     const inst = left[c.index];
     if (usedInst.has(inst.id) || (perKind[c.kind] ?? 0) >= cap(c.kind)) continue;
+    const key = sameKey(c, inst);
+    if (!fallback && usedKeys.has(key)) {
+      repeats.push(c);
+      continue;
+    }
     const { after, region, label } = applyChange(inst, c, rng);
     const w = region[2] - region[0], h = region[3] - region[1];
     const floor = c.kind === 'detail' ? DETAIL_MIN : { area: difficulty.minArea, w: 9, h: 7 };
@@ -159,6 +173,7 @@ export function plantDifferences(scene, difficulty, seed) {
       finalLabel = `Extra ${PROPS[inst.type].name.toLowerCase()}`;
     } else right[c.index] = after;
     usedInst.add(inst.id);
+    usedKeys.add(key);
     perKind[c.kind] = (perKind[c.kind] ?? 0) + 1;
     const cx = (region[0] + region[2]) / 2, cy = (region[1] + region[3]) / 2;
     diffs.push({
