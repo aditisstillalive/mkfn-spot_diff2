@@ -12,7 +12,7 @@ export const KINDS = {
 export const KIND_IDS = Object.keys(KINDS);
 
 // Props whose colour key is too grey or too natural for a hue swap to read fairly.
-export const NO_RECOLOR = new Set(['lampPost', 'gull', 'bird', 'rock', 'cat', 'fence', 'roundTree', 'pine', 'bush', 'chimneyStack', 'beehive', 'barrel', 'crate', 'cloud', 'woodpile', 'skylight']);
+export const NO_RECOLOR = new Set(['lampPost', 'gull', 'bird', 'rock', 'cat', 'fence', 'roundTree', 'pine', 'bush', 'chimneyStack', 'beehive', 'barrel', 'crate', 'cloud', 'woodpile', 'skylight', 'snowman']);
 // Props too large or too structural to vanish outright.
 export const NO_MISSING = new Set(['lighthouse', 'windmill', 'archBridge', 'laundry', 'lanternString', 'canalHouse', 'stall']);
 // Props small enough to be nudged along the ground or the sky.

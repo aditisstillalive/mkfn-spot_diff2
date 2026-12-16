@@ -30,7 +30,7 @@ export const daylightLeft = (h) => Math.max(0, h.daylight - h.elapsed - h.penalt
 export function tickHunt(h, dt) {
   if (h.status !== 'play') return;
   h.elapsed += dt;
-  if (hourOf(h) >= 1) { h.status = 'night'; h.events.push({ type: 'nightfall' }); }
+  checkNightfall(h);
 }
 
 /** A click at scene coordinates (x, y) on one panel. */
@@ -62,7 +62,12 @@ export function clickHunt(h, x, y, side) {
   h.events.push({ type: 'miss', x, y, side });
   const recent = h.missTimes.filter((t) => h.elapsed - t < 2.5);
   if (recent.length >= 3) { h.sputterUntil = h.elapsed + 1.5; h.missTimes = []; h.events.push({ type: 'sputter' }); }
-  if (hourOf(h) >= 1) { h.status = 'night'; h.events.push({ type: 'nightfall' }); }
+  checkNightfall(h);
+}
+
+/** Ends the hunt once spent daylight (time plus penalties) reaches the whole evening. */
+function checkNightfall(h) {
+  if (h.status === 'play' && hourOf(h) >= 1) { h.status = 'night'; h.events.push({ type: 'nightfall' }); }
 }
 
 /** Lights a lantern beam on an unfound difference: the subtlest one left, so the hint is worth its cost. */
@@ -75,6 +80,7 @@ export function useHint(h) {
   h.hints -= 1;
   h.penalty += HINT_COST;
   h.events.push({ type: 'hint', diff: open[0] });
+  checkNightfall(h);
   return true;
 }
 

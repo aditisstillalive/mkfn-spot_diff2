@@ -138,7 +138,7 @@ export function createHuntScreen(app, hunt, opts = {}) {
     },
     key(e) {
       const k = e.key.toLowerCase();
-      if (k === 'h') { if (!useHint(hunt)) sfx.click(); }
+      if (k === 'h') { if (paused || !useHint(hunt)) sfx.click(); }
       else if (k === 'p') paused = !paused;
       else if (k === 'escape') app.go('map');
     },

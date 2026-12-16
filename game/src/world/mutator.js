@@ -10,7 +10,13 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const area = (b) => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
 const union = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
 const overlap = (a, b) => area([Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])]);
-const grow = (b, p) => [b[0] - p, b[1] - p, b[2] + p, b[3] + p];
+const grow = (b, px, py = px) => [b[0] - px, b[1] - py, b[2] + px, b[3] + py];
+// room kept clear between two differences so their rings and lantern tags never touch
+const GAP_X = 20, GAP_Y = 24;
+// detail tweaks are small by nature: they get a lower floor than whole-prop changes
+const DETAIL_MIN = { area: 110, w: 7, h: 6 };
+// pale props whose recolour reads weakly: never offered as a bold change
+const PALE = new Set(['sailboat']);
 
 /** Every change this instance could carry, each with its tier (1 bold, 2 fair, 3 subtle). */
 function candidatesFor(inst) {
@@ -20,7 +26,7 @@ function candidatesFor(inst) {
   const out = [];
   for (const t of p.tweaks) if (!t.can || t.can(inst.v)) out.push({ kind: 'detail', tier: t.tier, tweak: t, label: t.label });
   if (!NO_MISSING.has(inst.type) && a < 9000) out.push({ kind: 'missing', tier: a > 2200 ? 1 : a > 500 ? 2 : 3 });
-  if (!NO_RECOLOR.has(inst.type)) out.push({ kind: 'recolor', tier: a > 2200 ? 1 : 2 });
+  if (!NO_RECOLOR.has(inst.type)) out.push({ kind: 'recolor', tier: a > 2200 && !PALE.has(inst.type) ? 1 : 2 });
   if (p.asym) out.push({ kind: 'turned', tier: inst.type === 'rock' ? 3 : 2 });
   if (MOVABLE.has(inst.type)) out.push({ kind: 'moved', tier: 2 });
   if (RESIZABLE.has(inst.type)) out.push({ kind: 'resize', tier: a > 1500 ? 2 : 3 });
@@ -91,6 +97,24 @@ function occlusion(region, instances, fromIndex, skipId) {
 }
 
 /**
+ * The boxes whose visibility decides fairness: for a whole-prop change, the prop itself before and after
+ * (a union of a moved prop's two places would count the empty ground between them); for a detail, its region.
+ */
+const visibleBoxes = (kind, inst, after, region) =>
+  kind === 'detail' ? [region] : kind === 'missing' ? [instanceBox(inst)] : [instanceBox(inst), instanceBox(after)];
+
+/** True when a moved prop's new place lands on another prop standing on (about) the same ground line. */
+function landsOnNeighbour(after, lists) {
+  const box = instanceBox(after);
+  const own = area(box);
+  return lists.some((list) => list.some((o) => {
+    if (o.id === after.id || o.hidden || Math.abs(o.y - after.y) > 16) return false;
+    const ob = instanceBox(o);
+    return overlap(box, ob) > 0.08 * Math.min(own, area(ob));
+  }));
+}
+
+/**
  * Plants `difficulty.diffs` differences into a composed scene.
  * Returns { left, right, diffs }: the two instance lists and the difference records with their hit ellipses.
  */
@@ -120,10 +144,12 @@ export function plantDifferences(scene, difficulty, seed) {
     if (usedInst.has(inst.id) || (perKind[c.kind] ?? 0) >= cap(c.kind)) continue;
     const { after, region, label } = applyChange(inst, c, rng);
     const w = region[2] - region[0], h = region[3] - region[1];
-    if (area(region) < difficulty.minArea || w < 9 || h < 7) continue;
+    const floor = c.kind === 'detail' ? DETAIL_MIN : { area: difficulty.minArea, w: 9, h: 7 };
+    if (area(region) < floor.area || w < floor.w || h < floor.h) continue;
     if (region[0] < 6 || region[1] < 6 || region[2] > SW - 6 || region[3] > SH - 6) continue;
-    if (diffs.some((d) => overlap(grow(d.region, 10), region) > 0)) continue;
-    if (occlusion(region, left, c.index, inst.id) > 0.3) continue;
+    if (diffs.some((d) => overlap(grow(d.region, GAP_X, GAP_Y), region) > 0)) continue;
+    if (visibleBoxes(c.kind, inst, after, region).some((b) => occlusion(b, left, c.index, inst.id) > 0.3)) continue;
+    if (c.kind === 'moved' && landsOnNeighbour(after, [left, right])) continue;
     // 'missing' is shown as an extra prop half the time: the change goes on whichever panel lacks it.
     let kind = c.kind;
     let finalLabel = label;

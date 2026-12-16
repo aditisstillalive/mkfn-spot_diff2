@@ -19,9 +19,10 @@ you see the sun jump.
 
 ## What's in it
 
-- **6 districts, 24 scenes, 193 differences** — Canal Quarter, Orchard Terraces, Lantern Market, Harbour
+- **6 districts, 24 scenes, 229 differences** — Canal Quarter, Orchard Terraces, Lantern Market, Harbour
   Cliffs, Rooftop Gardens, Snowbound Pass. Each scene is composed from a seed out of 49 painted prop types
-  (all drawn live in Canvas 2D) and gets 5 → 12 differences as the campaign goes on.
+  (all drawn live in Canvas 2D) and gets 6 → 14 differences as the campaign goes on. Every difference is at least 20 px clear of the
+  next, a moved prop never lands on a neighbour, and whole-prop changes must stay at least 70% unhidden.
 - **7 kinds of change, 114 hand-made detail tweaks**: a detail (shutters, a chimney pot, a sail number, a
   missing bee…), missing, added, recoloured, resized, turned around, moved. Each difference has a subtlety
   tier (bold / fair / subtle); later scenes lean subtle.

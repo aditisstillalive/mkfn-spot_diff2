@@ -112,7 +112,7 @@ const SCENE_NAMES = {
 
 /** Difficulty for the n-th scene of the campaign (0-based): more differences, finer tiers, smaller targets. */
 export function difficultyFor(n) {
-  const diffs = 5 + Math.floor((n * 7) / 23);
+  const diffs = 6 + Math.floor((n * 8) / 23);
   return {
     diffs,
     tierMax: n < 2 ? 2 : 3,

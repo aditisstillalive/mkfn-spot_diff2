@@ -2,7 +2,7 @@
 // and the tools card (lantern beams, spark chain, score, misses).
 import { C, SERIF, SANS, W, text, heading, card, lanternIcon, star, fmtTime, measure } from './theme.js';
 import { KINDS } from '../world/diffKinds.js';
-import { MODS } from '../world/districts.js';
+import { MODS, SCENES, TOTAL_DIFFERENCES } from '../world/districts.js';
 import { skyColors } from '../render/sky.js';
 import { hourOf, daylightLeft, remaining, starsFor, CHAIN_WINDOW, MISS_COST, HINT_COST } from '../hunt/huntSession.js';
 
@@ -71,6 +71,11 @@ export function drawDuskClock(g, h, time, y = 546) {
   text(g, fmtTime(left), x0 + 92, y + 16, { size: 22, weight: '700', font: SERIF, color: urgent ? (Math.sin(time * 8) > 0 ? C.rose : C.ember) : C.lamp });
   text(g, `misses −${MISS_COST}s · beams −${HINT_COST}s`, x0 + 170, y + 14, { size: 12, color: C.mute });
   text(g, 'NIGHTFALL', x1, y + 14, { size: 13, weight: '700', color: C.paperDim, align: 'right', spacing: 2 });
+  // the whole evening at a glance: campaign scale and the endless mode
+  const tally = h.def.longNight
+    ? `Long Night · street ${h.def.longNight.street} · endless`
+    : `scene ${h.def.n + 1} of ${SCENES.length} · ${TOTAL_DIFFERENCES} differences in all · Long Night endless`;
+  text(g, tally, x1 - 118, y + 14, { size: 12, weight: '700', color: C.teal, align: 'right' });
   const by = y + 24, bh = 18;
   const grad = g.createLinearGradient(x0, 0, x1, 0);
   for (let i = 0; i <= 8; i++) { const [top, bot] = skyColors(i / 8); grad.addColorStop(i / 8, i < 4 ? bot : top); }
@@ -109,6 +114,8 @@ export function drawLedger(g, h, x, y, w, rows = 5) {
   const shown = Math.min(h.diffs.length, rows * 2);
   // keep the newest finds, leaving room for at least the hidden ones that still fit
   const list = items.slice(Math.max(0, items.length - shown));
+  const earlier = items.length - list.length;
+  if (earlier > 0) text(g, `+${earlier} earlier`, x + w - 16, y + 26, { size: 12, weight: '700', color: C.gold, align: 'right' });
   for (let i = 0; i < shown; i++) {
     const cx = x + 16 + Math.floor(i / rows) * colW, cy = y + 42 + (i % rows) * 29;
     const it = list[i];
