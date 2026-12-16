@@ -35,12 +35,24 @@ export function text(g, str, x, y, { size = 16, font = SANS, weight = '', color 
   g.restore();
 }
 
+/** A small spaced-capitals card heading, gold by default. */
+export const heading = (g, str, x, y, color = C.gold) => text(g, str, x, y, { size: 13, weight: '700', color, spacing: 2 });
+
 export function measure(g, str, size = 16, font = SANS, weight = '') {
   g.save();
   g.font = `${weight} ${size}px ${font}`.trim();
   const w = g.measureText(str).width;
   g.restore();
   return w;
+}
+
+/** Fills the whole canvas with the night-blue page gradient behind every screen. */
+export function nightPage(g, top = '#22224f', bottom = '#0e0f27') {
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, top);
+  bg.addColorStop(1, bottom);
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
 }
 
 /** A dusk-paper card: translucent night glass with a thin gold rule. */

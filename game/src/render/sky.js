@@ -28,7 +28,7 @@ export function skyColors(hour, dayPair) {
 }
 
 /** Where the sun stands at an hour, in scene coordinates. */
-export const sunAt = (hour) => ({ x: SW * (0.2 + 0.62 * hour), y: 64 + 230 * Math.pow(hour, 1.35) });
+export const sunAt = (hour) => ({ x: SW * (0.14 + 0.72 * hour), y: 46 + 190 * Math.pow(hour, 1.6), alpha: 1 - smoothstep(0.84, 0.98, hour) });
 
 /** Draws a whole panel (sky, sun, world layers, lamp glow) at scene scale into the current transform. */
 export function drawPanelAt(g, art, hour, time, dayPair, grain) {
@@ -51,15 +51,21 @@ export function drawPanelAt(g, art, hour, time, dayPair, grain) {
   // sun
   const sun = sunAt(hour);
   const sunCol = hour < 0.5 ? '255,244,200' : hour < 0.75 ? '255,196,120' : '255,120,80';
-  const halo = g.createRadialGradient(sun.x, sun.y, 4, sun.x, sun.y, 70);
-  halo.addColorStop(0, `rgba(${sunCol},0.7)`);
-  halo.addColorStop(1, `rgba(${sunCol},0)`);
-  g.fillStyle = halo;
-  g.fillRect(sun.x - 70, sun.y - 70, 140, 140);
-  g.beginPath();
-  g.arc(sun.x, sun.y, 15, 0, Math.PI * 2);
-  g.fillStyle = `rgb(${sunCol})`;
-  g.fill();
+  if (sun.alpha > 0) {
+    // the sun swells and reddens as it sinks
+    const r = 15 + 7 * smoothstep(0.4, 0.9, hour);
+    g.globalAlpha = sun.alpha;
+    const halo = g.createRadialGradient(sun.x, sun.y, 4, sun.x, sun.y, r * 5);
+    halo.addColorStop(0, `rgba(${sunCol},0.75)`);
+    halo.addColorStop(1, `rgba(${sunCol},0)`);
+    g.fillStyle = halo;
+    g.fillRect(sun.x - r * 5, sun.y - r * 5, r * 10, r * 10);
+    g.beginPath();
+    g.arc(sun.x, sun.y, r, 0, Math.PI * 2);
+    g.fillStyle = `rgb(${sunCol})`;
+    g.fill();
+    g.globalAlpha = 1;
+  }
   // moon
   const moonA = smoothstep(0.7, 0.95, hour);
   if (moonA > 0) {

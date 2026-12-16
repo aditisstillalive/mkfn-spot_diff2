@@ -3,6 +3,7 @@
 //   box?(v), lights?(v), tweaks: [{ id, label, tier, can?(v), apply(v, rng), region(v) }] }
 // Coordinates are local: x centred, y = 0 on the ground, negative upward. Regions are [x0, y0, x1, y1].
 import { hsl, inkOf, rect, rrect, poly, ellipse, circle, line, groundShadow, wash } from '../paint.js';
+import { gain, swap } from './tweaks.js';
 
 const INK = inkOf();
 
@@ -24,8 +25,8 @@ export const lampPost = {
   },
   lights: (v) => (v.heads === 2 ? [[-11, -65, 34], [11, -65, 34]] : [[0, -65, 38]]),
   tweaks: [
-    { id: 'heads', label: 'Lamp has two heads', tier: 2, can: (v) => v.heads === 1, apply: (v) => { v.heads = 2; }, region: () => [-18, -76, 18, -56] },
-    { id: 'pennant', label: 'Pennant on the post', tier: 2, can: (v) => !v.pennant, apply: (v) => { v.pennant = true; }, region: () => [0, -52, 15, -40] },
+    swap('Lamp has two heads', 2, [-18, -76, 18, -56], 'heads', 1, 2),
+    gain('Pennant on the post', 2, [0, -52, 15, -40], 'pennant'),
     { id: 'glass', label: 'Lamp glass tinted', tier: 3, apply: (v) => { v.glass = 190; }, region: () => [-8, -76, 8, -58] },
   ],
 };
@@ -46,7 +47,7 @@ export const roundTree = {
   },
   tweaks: [
     { id: 'fruit', label: 'Fruit count changed', tier: 2, can: (v) => v.fruit >= 3, apply: (v) => { v.fruit -= 2; }, region: () => [-20, -56, 20, -24] },
-    { id: 'nest', label: 'Nest in the branches', tier: 2, can: (v) => !v.nest, apply: (v) => { v.nest = true; }, region: () => [0, -64, 18, -53] },
+    gain('Nest in the branches', 2, [0, -64, 18, -53], 'nest'),
   ],
 };
 
@@ -66,7 +67,7 @@ export const pine = {
     if (v.star) circle(g, 0, -10 - v.tiers * 18 - 20, 3.5, hsl(48, 95, 62), INK, 0.8);
   },
   tweaks: [
-    { id: 'tiers', label: 'Pine grew a tier', tier: 2, can: (v) => v.tiers === 3, apply: (v) => { v.tiers = 4; }, region: () => [-12, -92, 12, -58] },
+    swap('Pine grew a tier', 2, [-12, -92, 12, -58], 'tiers', 3, 4),
     { id: 'star', label: 'Star on the pine', tier: 2, can: (v) => !v.star, apply: (v) => { v.star = true; }, region: (v) => [-6, -v.tiers * 18 - 36, 6, -v.tiers * 18 - 22] },
   ],
 };
@@ -102,8 +103,8 @@ export const cat = {
     if (v.collar) line(g, -10, -10, -4, -9, hsl(350, 80, 55), 1.8);
   },
   tweaks: [
-    { id: 'tail', label: 'Cat lowered its tail', tier: 2, can: (v) => v.tail === 'up', apply: (v) => { v.tail = 'down'; }, region: () => [4, -22, 18, 0] },
-    { id: 'collar', label: 'Cat wears a collar', tier: 3, can: (v) => !v.collar, apply: (v) => { v.collar = true; }, region: () => [-12, -13, -2, -6] },
+    swap('Cat lowered its tail', 2, [4, -22, 18, 0], 'tail', 'up', 'down'),
+    gain('Cat wears a collar', 3, [-12, -13, -2, -6], 'collar'),
   ],
 };
 
@@ -117,7 +118,7 @@ export const flowerPot = {
     for (const x of xs) { line(g, x * 0.5, -11, x, -19, hsl(120, 40, 30), 1.2); circle(g, x, -20, 3, hsl(v.fh, 80, 62), INK, 0.7); }
   },
   tweaks: [
-    { id: 'stems', label: 'A flower is missing', tier: 3, can: (v) => v.stems === 3, apply: (v) => { v.stems = 2; }, region: () => [-8, -25, 8, -12] },
+    swap('A flower is missing', 3, [-8, -25, 8, -12], 'stems', 3, 2),
   ],
 };
 
@@ -132,7 +133,7 @@ export const barrel = {
     if (v.lid) ellipse(g, 0, -23, 8, 2.5, hsl(v.h, 40, 50), INK, 0.8);
   },
   tweaks: [
-    { id: 'hoops', label: 'Barrel gained a hoop', tier: 3, can: (v) => v.hoops === 2, apply: (v) => { v.hoops = 3; }, region: () => [-10, -19, 10, -3] },
+    swap('Barrel gained a hoop', 3, [-10, -19, 10, -3], 'hoops', 2, 3),
   ],
 };
 
@@ -151,7 +152,7 @@ export const crate = {
     if (v.stack) one(-17);
   },
   tweaks: [
-    { id: 'stack', label: 'Crates stacked higher', tier: 2, can: (v) => !v.stack, apply: (v) => { v.stack = true; }, region: () => [-12, -38, 12, -16] },
+    gain('Crates stacked higher', 2, [-12, -38, 12, -16], 'stack'),
     { id: 'goods', label: 'Different goods in the crate', tier: 3, apply: (v) => { v.goods = (v.goods + 130) % 360; }, region: () => [-11, -22, 11, -14] },
   ],
 };
@@ -170,7 +171,7 @@ export const bird = {
     circle(g, 0, -4, 1.6, hsl(v.h, 20, v.l));
   },
   tweaks: [
-    { id: 'wing', label: 'Bird wing beat', tier: 3, can: (v) => v.wing === 'up', apply: (v) => { v.wing = 'down'; }, region: () => [-8, -10, 8, 0] },
+    swap('Bird wing beat', 3, [-8, -10, 8, 0], 'wing', 'up', 'down'),
   ],
 };
 
@@ -185,8 +186,8 @@ export const bench = {
     if (v.hat) { ellipse(g, 6, -12.5, 6, 1.8, hsl(40, 40, 35), INK, 0.7); rrect(g, 2.5, -17, 7, 4.5, 2, hsl(40, 40, 35), INK, 0.7); }
   },
   tweaks: [
-    { id: 'hat', label: 'Hat left on the bench', tier: 2, can: (v) => !v.hat, apply: (v) => { v.hat = true; }, region: () => [-1, -19, 13, -10] },
-    { id: 'slats', label: 'Bench back slat missing', tier: 3, can: (v) => v.slats === 3, apply: (v) => { v.slats = 2; }, region: () => [-18, -26, 18, -13] },
+    gain('Hat left on the bench', 2, [-1, -19, 13, -10], 'hat'),
+    swap('Bench back slat missing', 3, [-18, -26, 18, -13], 'slats', 3, 2),
   ],
 };
 
@@ -202,8 +203,8 @@ export const kite = {
     for (let i = 0; i < v.bows; i++) circle(g, -2 + (i % 2) * 3, -10 + i * 4, 1.8, hsl(v.h + 180, 70, 55));
   },
   tweaks: [
-    { id: 'split', label: 'Kite panel recoloured', tier: 2, can: (v) => !v.split, apply: (v) => { v.split = true; }, region: () => [-1, -41, 11, -27] },
-    { id: 'bows', label: 'Kite tail lost a bow', tier: 3, can: (v) => v.bows === 3, apply: (v) => { v.bows = 2; }, region: () => [-5, -13, 5, 1] },
+    gain('Kite panel recoloured', 2, [-1, -41, 11, -27], 'split'),
+    swap('Kite tail lost a bow', 3, [-5, -13, 5, 1], 'bows', 3, 2),
   ],
 };
 

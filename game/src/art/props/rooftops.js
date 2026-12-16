@@ -1,5 +1,6 @@
 // Rooftop Gardens props: chimney stacks, laundry lines, water towers, pigeon lofts and a stargazer's telescope.
 import { hsl, inkOf, rect, rrect, poly, ellipse, circle, line, groundShadow, wash } from '../paint.js';
+import { gain, lose, swap } from './tweaks.js';
 
 const INK = inkOf();
 
@@ -16,8 +17,8 @@ export const chimneyStack = {
     if (v.smoke) for (let i = 0; i < 3; i++) circle(g, 9 + i * 3, -48 - i * 7, 3.5 + i * 1.5, 'rgba(235,235,240,0.75)');
   },
   tweaks: [
-    { id: 'pots', label: 'Chimney pot added', tier: 2, can: (v) => v.pots === 2, apply: (v) => { v.pots = 3; }, region: () => [-14, -44, 14, -32] },
-    { id: 'cowl', label: 'Cowl on a chimney pot', tier: 3, can: (v) => !v.cowl, apply: (v) => { v.cowl = true; }, region: () => [-15, -51, -3, -40] },
+    swap('Chimney pot added', 2, [-14, -44, 14, -32], 'pots', 2, 3),
+    gain('Cowl on a chimney pot', 3, [-15, -51, -3, -40], 'cowl'),
   ],
 };
 
@@ -58,9 +59,9 @@ export const waterTower = {
     if (v.bird) { ellipse(g, 0, -78, 3.5, 2.5, hsl(220, 10, 60), INK, 0.5); circle(g, -3, -80, 1.8, hsl(220, 10, 60)); }
   },
   tweaks: [
-    { id: 'roof', label: 'Tank roof flattened', tier: 1, can: (v) => v.roof === 'cone', apply: (v) => { v.roof = 'flat'; }, region: () => [-19, -77, 19, -59] },
-    { id: 'ladder', label: 'Ladder removed', tier: 2, can: (v) => v.ladder, apply: (v) => { v.ladder = false; }, region: () => [8, -61, 16, -31] },
-    { id: 'hoops', label: 'Tank hoop missing', tier: 3, can: (v) => v.hoops === 3, apply: (v) => { v.hoops = 2; }, region: () => [-17, -58, 17, -32] },
+    swap('Tank roof flattened', 1, [-19, -77, 19, -59], 'roof', 'cone', 'flat'),
+    lose('Ladder removed', 2, [8, -61, 16, -31], 'ladder'),
+    swap('Tank hoop missing', 3, [-17, -58, 17, -32], 'hoops', 3, 2),
   ],
 };
 
@@ -77,8 +78,8 @@ export const pigeonLoft = {
     if (v.sign) rect(g, -6, -20, 12, 3.5, hsl(45, 60, 70), INK, 0.5);
   },
   tweaks: [
-    { id: 'holes', label: 'Loft door boarded', tier: 3, can: (v) => v.holes === 3, apply: (v) => { v.holes = 2; }, region: () => [5, -30, 15, -20] },
-    { id: 'perched', label: 'Pigeon on the loft roof', tier: 2, can: (v) => v.perched === 1, apply: (v) => { v.perched = 2; }, region: () => [-1, -44, 9, -34] },
+    swap('Loft door boarded', 3, [5, -30, 15, -20], 'holes', 3, 2),
+    swap('Pigeon on the loft roof', 2, [-1, -44, 9, -34], 'perched', 1, 2),
   ],
 };
 
@@ -96,8 +97,8 @@ export const telescope = {
     g.restore();
   },
   tweaks: [
-    { id: 'cap', label: 'Lens cap on', tier: 3, can: (v) => !v.cap, apply: (v) => { v.cap = true; }, region: () => [12, -42, 26, -24] },
-    { id: 'finder', label: 'Finder scope missing', tier: 3, can: (v) => v.finder, apply: (v) => { v.finder = false; }, region: () => [-6, -34, 8, -22] },
+    gain('Lens cap on', 3, [12, -42, 26, -24], 'cap'),
+    lose('Finder scope missing', 3, [-6, -34, 8, -22], 'finder'),
   ],
 };
 

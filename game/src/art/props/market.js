@@ -1,5 +1,6 @@
 // Lantern Market props: striped stalls, hanging lantern strings, pottery, rugs and a fortune teller's tent.
 import { hsl, inkOf, rect, rrect, poly, ellipse, circle, line, groundShadow, wash } from '../paint.js';
+import { gain, lose, swap } from './tweaks.js';
 
 const INK = inkOf();
 
@@ -28,7 +29,7 @@ export const stall = {
     { id: 'stripes', label: 'Awning has another stripe count', tier: 2, apply: (v) => { v.stripes = v.stripes === 4 ? 6 : 4; v.fringe = true; }, region: () => [-39, -63, 39, -44] },
     { id: 'sign', label: 'Symbol on the stall sign', tier: 2, apply: (v) => { v.sign = (v.sign + 2) % 4; }, region: () => [-11, -16, 11, -4] },
     { id: 'goods', label: 'Stall sells different fruit', tier: 1, apply: (v) => { v.goods = (v.goods + 160) % 360; }, region: () => [-32, -31, 32, -19] },
-    { id: 'scale', label: 'Hanging scales', tier: 2, can: (v) => !v.scale, apply: (v) => { v.scale = true; }, region: () => [12, -51, 32, -32] },
+    gain('Hanging scales', 2, [12, -51, 32, -32], 'scale'),
     { id: 'awning2', label: 'Awning stripes recoloured', tier: 1, apply: (v) => { v.h2 = 190; }, region: () => [-39, -63, 39, -44] },
   ],
 };
@@ -49,7 +50,7 @@ export const lanternString = {
   lights: (v) => Array.from({ length: v.n }, (_, i) => { const t = (i + 0.5) / 6; return [-80 + 160 * t, -30 + 52 * t * (1 - t) + 7, 22]; }),
   tweaks: [
     { id: 'odd', label: 'One lantern a different colour', tier: 2, can: (v) => v.odd < 0, apply: (v) => { v.odd = 2; }, region: () => [-33, -24, -13, -3] },
-    { id: 'n', label: 'A lantern is missing', tier: 2, can: (v) => v.n === 6, apply: (v) => { v.n = 5; }, region: () => [57, -30, 77, -10] },
+    swap('A lantern is missing', 2, [57, -30, 77, -10], 'n', 6, 5),
   ],
 };
 
@@ -65,7 +66,7 @@ export const amphora = {
     if (v.lid) ellipse(g, 0, -27, 5, 2, hsl(v.h, 50, 40), INK, 0.7);
   },
   tweaks: [
-    { id: 'handles', label: 'Jar has no handles', tier: 3, can: (v) => v.handles, apply: (v) => { v.handles = false; }, region: () => [-12, -24, 12, -14] },
+    lose('Jar has no handles', 3, [-12, -24, 12, -14], 'handles'),
     { id: 'band', label: 'Jar band recoloured', tier: 2, apply: (v) => { v.band = (v.band + 150) % 360; }, region: () => [-10, -15, 10, -9] },
   ],
 };
@@ -86,7 +87,7 @@ export const rugRack = {
   },
   tweaks: [
     { id: 'motif', label: 'Rug pattern changed', tier: 2, apply: (v) => { v.motif = v.motif === 'diamond' ? 'bands' : 'diamond'; }, region: () => [-17, -46, 17, -8] },
-    { id: 'rugs', label: 'A rug was sold', tier: 1, can: (v) => v.rugs === 2, apply: (v) => { v.rugs = 1; }, region: () => [0, -46, 17, -8] },
+    swap('A rug was sold', 1, [0, -46, 17, -8], 'rugs', 2, 1),
   ],
 };
 
@@ -105,9 +106,9 @@ export const tent = {
   },
   lights: (v) => (v.open ? [[0, -10, 24]] : []),
   tweaks: [
-    { id: 'moon', label: 'Moon sewn on the tent', tier: 2, can: (v) => !v.moon, apply: (v) => { v.moon = true; }, region: () => [9, -32, 21, -20] },
-    { id: 'star', label: 'Star missing from the tent', tier: 2, can: (v) => v.star, apply: (v) => { v.star = false; }, region: () => [-21, -31, -7, -18] },
-    { id: 'open', label: 'Tent flap closed', tier: 1, can: (v) => v.open, apply: (v) => { v.open = false; }, region: () => [-10, -31, 10, 0] },
+    gain('Moon sewn on the tent', 2, [9, -32, 21, -20], 'moon'),
+    lose('Star missing from the tent', 2, [-21, -31, -7, -18], 'star'),
+    lose('Tent flap closed', 1, [-10, -31, 10, 0], 'open'),
   ],
 };
 

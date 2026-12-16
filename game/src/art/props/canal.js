@@ -1,5 +1,6 @@
 // Canal Quarter props: narrow gabled houses, arched bridges, moored boats and ducks on the water.
-import { hsl, inkOf, rect, rrect, poly, ellipse, circle, line, groundShadow, wash } from '../paint.js';
+import { hsl, inkOf, rect, poly, ellipse, circle, line, wash } from '../paint.js';
+import { gain, lose, swap } from './tweaks.js';
 
 const INK = inkOf();
 
@@ -87,9 +88,9 @@ export const archBridge = {
   },
   lights: (v) => (v.lamps ? [[-60, -56, 28], [60, -56, 28]] : []),
   tweaks: [
-    { id: 'lamps', label: 'Lamps on the bridge', tier: 1, can: (v) => !v.lamps, apply: (v) => { v.lamps = true; }, region: () => [-66, -62, 66, -34] },
-    { id: 'rail', label: 'Bridge railing changed', tier: 2, can: (v) => v.rail === 'posts', apply: (v) => { v.rail = 'bar'; }, region: () => [-68, -46, 68, -24] },
-    { id: 'planter', label: 'Planter on the bridge', tier: 3, can: (v) => !v.planter, apply: (v) => { v.planter = true; }, region: () => [-10, -52, 10, -36] },
+    gain('Lamps on the bridge', 1, [-66, -62, 66, -34], 'lamps'),
+    swap('Bridge railing changed', 2, [-68, -46, 68, -24], 'rail', 'posts', 'bar'),
+    gain('Planter on the bridge', 3, [-10, -52, 10, -36], 'planter'),
   ],
 };
 
@@ -105,10 +106,10 @@ export const canalBoat = {
     if (v.flag) { line(g, -26, -10, -26, -28, INK, 1); poly(g, [-26, -28, -16, -25, -26, -22], hsl(v.h + 180, 70, 55), INK, 0.8); }
   },
   tweaks: [
-    { id: 'flag', label: 'Flag on the boat', tier: 1, can: (v) => !v.flag, apply: (v) => { v.flag = true; }, region: () => [-28, -30, -14, -10] },
+    gain('Flag on the boat', 1, [-28, -30, -14, -10], 'flag'),
     { id: 'cargo', label: 'Cargo crate added', tier: 2, can: (v) => v.cargo < 2, apply: (v) => { v.cargo += 1; }, region: () => [-21, -20, 3, -9] },
-    { id: 'oar', label: 'The oar is gone', tier: 3, can: (v) => v.oar, apply: (v) => { v.oar = false; }, region: () => [2, -12, 16, 5] },
-    { id: 'stripe', label: 'Hull stripe missing', tier: 3, can: (v) => v.stripe, apply: (v) => { v.stripe = false; }, region: () => [-28, -9, 28, -3] },
+    lose('The oar is gone', 3, [2, -12, 16, 5], 'oar'),
+    lose('Hull stripe missing', 3, [-28, -9, 28, -3], 'stripe'),
   ],
 };
 
@@ -123,7 +124,7 @@ export const duck = {
     poly(g, [-10, -10, -14, -9, -10, -8], hsl(30, 90, 55), INK, 0.6);
   },
   tweaks: [
-    { id: 'ducklings', label: 'Ducklings follow', tier: 2, can: (v) => v.ducklings === 0, apply: (v) => { v.ducklings = 2; }, region: () => [-30, -10, -9, 0] },
+    swap('Ducklings follow', 2, [-30, -10, -9, 0], 'ducklings', 0, 2),
   ],
 };
 
@@ -137,7 +138,7 @@ export const mooringPost = {
     if (v.rope) { g.beginPath(); g.moveTo(4, -12); g.quadraticCurveTo(14, -2, 22, -8); g.strokeStyle = hsl(40, 40, 55); g.lineWidth = 1.4; g.stroke(); }
   },
   tweaks: [
-    { id: 'cap', label: 'Post lost its cap', tier: 3, can: (v) => v.cap, apply: (v) => { v.cap = false; }, region: () => [-6, -30, 6, -22] },
+    lose('Post lost its cap', 3, [-6, -30, 6, -22], 'cap'),
   ],
 };
 

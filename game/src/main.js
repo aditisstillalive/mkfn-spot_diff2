@@ -11,7 +11,6 @@ import { createMapScreen } from './screens/mapScreen.js';
 import { createResultsScreen } from './screens/resultsScreen.js';
 import { loadProgress, progress, saveProgress } from './save/progress.js';
 import { unlockAudio, setMuted, isMuted } from './audio/synth.js';
-import { stageShot } from './shots.js';
 
 const canvas = document.getElementById('game');
 const g = canvas.getContext('2d');
@@ -92,6 +91,7 @@ if (params.has('debug')) window.lamplight = app; // play-test hook: lets an auto
 loadProgress();
 setMuted(!!progress().muted);
 fit();
-if (shot) stageShot(app, shot);
-else app.go('title');
+app.go('title');
+// ?shot= stages a screenshot; that code is loaded only when asked for
+if (shot) import('./shots.js').then(({ stageShot }) => stageShot(app, shot));
 requestAnimationFrame(frame);

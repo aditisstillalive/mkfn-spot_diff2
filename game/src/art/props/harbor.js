@@ -1,5 +1,6 @@
 // Harbour Cliffs props: a striped lighthouse, sailboats, buoys, gulls, a fisher's hut and crab pots.
-import { hsl, inkOf, rect, rrect, poly, ellipse, circle, line, groundShadow, wash } from '../paint.js';
+import { hsl, inkOf, rect, poly, ellipse, circle, line, groundShadow, wash } from '../paint.js';
+import { gain, lose, swap } from './tweaks.js';
 
 const INK = inkOf();
 
@@ -19,9 +20,9 @@ export const lighthouse = {
   },
   lights: () => [[0, -102, 60]],
   tweaks: [
-    { id: 'bands', label: 'Lighthouse lost a stripe', tier: 1, can: (v) => v.bands === 3, apply: (v) => { v.bands = 2; }, region: () => [-12, -92, 12, -64] },
-    { id: 'gallery', label: 'Gallery railing gone', tier: 2, can: (v) => v.gallery, apply: (v) => { v.gallery = false; }, region: () => [-14, -101, 14, -89] },
-    { id: 'flag', label: 'Flag atop the lighthouse', tier: 2, can: (v) => !v.flag, apply: (v) => { v.flag = true; }, region: () => [-3, -132, 10, -118] },
+    swap('Lighthouse lost a stripe', 1, [-12, -92, 12, -64], 'bands', 3, 2),
+    lose('Gallery railing gone', 2, [-14, -101, 14, -89], 'gallery'),
+    gain('Flag atop the lighthouse', 2, [-3, -132, 10, -118], 'flag'),
   ],
 };
 
@@ -42,9 +43,9 @@ export const sailboat = {
     if (v.pennant) poly(g, [0, -58, 9, -56, 0, -54], hsl(350, 75, 55), INK, 0.6);
   },
   tweaks: [
-    { id: 'jib', label: 'Front sail lowered', tier: 1, can: (v) => v.jib, apply: (v) => { v.jib = false; }, region: () => [1, -51, 19, -13] },
+    lose('Front sail lowered', 1, [1, -51, 19, -13], 'jib'),
     { id: 'num', label: 'Sail number changed', tier: 3, apply: (v) => { v.num = (v.num % 9) + 1; }, region: () => [-15, -33, -3, -20] },
-    { id: 'pennant', label: 'Pennant at the masthead', tier: 2, can: (v) => !v.pennant, apply: (v) => { v.pennant = true; }, region: () => [-2, -60, 11, -52] },
+    gain('Pennant at the masthead', 2, [-2, -60, 11, -52], 'pennant'),
   ],
 };
 
@@ -59,8 +60,8 @@ export const buoy = {
     if (v.bell) { line(g, 4, -14, 8, -18, INK, 0.8); circle(g, 9, -17, 2.3, hsl(45, 70, 50), INK, 0.6); }
   },
   tweaks: [
-    { id: 'top', label: 'Buoy topmark changed', tier: 3, can: (v) => v.top === 'cone', apply: (v) => { v.top = 'ball'; }, region: () => [-4, -22, 4, -13] },
-    { id: 'bell', label: 'Bell on the buoy', tier: 3, can: (v) => !v.bell, apply: (v) => { v.bell = true; }, region: () => [3, -21, 12, -13] },
+    swap('Buoy topmark changed', 3, [-4, -22, 4, -13], 'top', 'cone', 'ball'),
+    gain('Bell on the buoy', 3, [3, -21, 12, -13], 'bell'),
   ],
 };
 
@@ -76,7 +77,7 @@ export const gull = {
     if (v.fish) poly(g, [-13, -9, -19, -11, -19, -7], hsl(200, 30, 70), INK, 0.5);
   },
   tweaks: [
-    { id: 'fish', label: 'Gull caught a fish', tier: 2, can: (v) => !v.fish, apply: (v) => { v.fish = true; }, region: () => [-20, -13, -9, -5] },
+    gain('Gull caught a fish', 2, [-20, -13, -9, -5], 'fish'),
   ],
 };
 
@@ -96,10 +97,10 @@ export const fishHut = {
   },
   lights: () => [[8, -16, 16]],
   tweaks: [
-    { id: 'net', label: 'Net taken down', tier: 2, can: (v) => v.net, apply: (v) => { v.net = false; }, region: () => [14, -29, 27, -5] },
+    lose('Net taken down', 2, [14, -29, 27, -5], 'net'),
     { id: 'window', label: 'Hut window reshaped', tier: 3, apply: (v) => { v.window = v.window === 'round' ? 'square' : 'round'; }, region: () => [2, -22, 14, -10] },
-    { id: 'oars', label: 'Oars leaning on the hut', tier: 2, can: (v) => !v.oars, apply: (v) => { v.oars = true; }, region: () => [-35, -36, -20, 1] },
-    { id: 'chimney', label: 'Hut chimney gone', tier: 2, can: (v) => v.chimney, apply: (v) => { v.chimney = false; }, region: () => [8, -56, 18, -42] },
+    gain('Oars leaning on the hut', 2, [-35, -36, -20, 1], 'oars'),
+    lose('Hut chimney gone', 2, [8, -56, 18, -42], 'chimney'),
   ],
 };
 
@@ -113,8 +114,8 @@ export const rock = {
     if (v.star) poly(g, [-8, -8, -6.5, -5.5, -3.5, -5.5, -5.8, -3.5, -5, -0.5, -8, -2, -11, -0.5, -10.2, -3.5, -12.5, -5.5, -9.5, -5.5], hsl(20, 85, 58), INK, 0.5);
   },
   tweaks: [
-    { id: 'crab', label: 'Crab on the rock', tier: 2, can: (v) => !v.crab, apply: (v) => { v.crab = true; }, region: () => [2, -9, 18, 1] },
-    { id: 'star', label: 'Starfish on the rock', tier: 3, can: (v) => !v.star, apply: (v) => { v.star = true; }, region: () => [-13, -10, -3, 0] },
+    gain('Crab on the rock', 2, [2, -9, 18, 1], 'crab'),
+    gain('Starfish on the rock', 3, [-13, -10, -3, 0], 'star'),
   ],
 };
 

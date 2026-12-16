@@ -5,7 +5,7 @@ import { drawPanelAt } from '../render/sky.js';
 import { renderPanelArt } from '../render/sceneRenderer.js';
 import { composeScene } from '../world/composer.js';
 import { DISTRICTS, SCENES, TOTAL_DIFFERENCES, MODS } from '../world/districts.js';
-import { W, H, C, SERIF, text, card, inRect, star, lanternIcon, button } from '../ui/theme.js';
+import { W, C, SERIF, text, card, inRect, star, lanternIcon, button, nightPage } from '../ui/theme.js';
 import { progress, totals, isUnlocked } from '../save/progress.js';
 import { sfx } from '../audio/synth.js';
 
@@ -32,11 +32,7 @@ export function createMapScreen(app) {
   return {
     update() {},
     draw(g) {
-      const bg = g.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#22224f');
-      bg.addColorStop(1, '#0e0f27');
-      g.fillStyle = bg;
-      g.fillRect(0, 0, W, H);
+      nightPage(g);
       const t = totals();
       lanternIcon(g, 40, 50, 40, true, 1);
       text(g, 'THE DISTRICTS', 70, 50, { size: 34, font: SERIF, weight: 'bold', color: C.lamp, spacing: 2 });

@@ -7,7 +7,7 @@ import { drawFoundMark, drawMissMark, drawMissedMark, drawHintBeam } from '../fx
 import { drawFog, drawSnow, drawUrgency } from '../fx/weather.js';
 import { tickHunt, clickHunt, useHint, hourOf, isFound, daylightLeft, MISS_COST } from '../hunt/huntSession.js';
 import { drawTopBar, drawPanelLabels, drawDuskClock, drawLedger, drawTools, drawStatus } from '../ui/hud.js';
-import { PANELS, W, H, C, SERIF, text, card, measure } from '../ui/theme.js';
+import { PANELS, W, H, C, SERIF, text, card, measure, nightPage } from '../ui/theme.js';
 import { MODS } from '../world/districts.js';
 import { sfx, setDusk } from '../audio/synth.js';
 
@@ -103,11 +103,7 @@ export function createHuntScreen(app, hunt, opts = {}) {
       if (endAt !== null && app.time >= endAt) app.showResults(hunt, art);
     },
     draw(g) {
-      const bg = g.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#1b1d44');
-      bg.addColorStop(1, '#0d0f26');
-      g.fillStyle = bg;
-      g.fillRect(0, 0, W, H);
+      nightPage(g, '#1b1d44', '#0d0f26');
       const hour = hourOf(hunt);
       const ms = app.mouse.inside ? panelAt(app.mouse) : null;
       drawTopBar(g, hunt, app.time);
@@ -117,7 +113,7 @@ export function createHuntScreen(app, hunt, opts = {}) {
       if (ms && app.keys.has('Shift') && hunt.status === 'play') drawLoupe(g, ms, hour);
       drawDuskClock(g, hunt, app.time);
       drawLedger(g, hunt, 20, 600, 620);
-      drawTools(g, hunt, 652, 600, 300, app.time);
+      drawTools(g, hunt, 652, 600, 300);
       drawStatus(g, hunt, 964, 600, 296);
       if (banner && app.time - banner.t < 2.4) {
         const a = Math.min(1, (2.4 - (app.time - banner.t)) * 2);

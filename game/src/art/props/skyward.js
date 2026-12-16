@@ -1,6 +1,7 @@
 // Sky and wall props: drifting clouds, hot-air balloons, market banners, rooftop garden beds, deck chairs,
 // skylights and alpine woodpiles — the pieces that fill the upper half of a scene and the empty terraces.
 import { hsl, inkOf, rect, rrect, poly, ellipse, circle, line, groundShadow, wash } from '../paint.js';
+import { gain, lose, swap } from './tweaks.js';
 
 const INK = inkOf();
 
@@ -16,7 +17,7 @@ export const cloud = {
     if (v.wisp) { g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.ellipse(-52, -4, 12, 4, 0, 0, Math.PI * 2); g.fill(); }
   },
   tweaks: [
-    { id: 'puffs', label: 'Cloud lost a puff', tier: 3, can: (v) => v.puffs === 5, apply: (v) => { v.puffs = 4; }, region: () => [30, -20, 52, 0] },
+    swap('Cloud lost a puff', 3, [30, -20, 52, 0], 'puffs', 5, 4),
   ],
 };
 
@@ -42,9 +43,9 @@ export const balloon = {
     if (v.flag) { line(g, 0, -58, 0, -66, INK, 0.8); poly(g, [0, -66, 7, -64, 0, -62], hsl(v.h + 180, 70, 55), INK, 0.6); }
   },
   tweaks: [
-    { id: 'gores', label: 'Balloon has more panels', tier: 2, can: (v) => v.gores === 4, apply: (v) => { v.gores = 6; }, region: () => [-18, -59, 18, -22] },
-    { id: 'flag', label: 'Pennant atop the balloon', tier: 2, can: (v) => !v.flag, apply: (v) => { v.flag = true; }, region: () => [-2, -67, 9, -56] },
-    { id: 'sandbags', label: 'Sandbag dropped', tier: 3, can: (v) => v.sandbags === 2, apply: (v) => { v.sandbags = 1; }, region: () => [3, -8, 9, 0] },
+    swap('Balloon has more panels', 2, [-18, -59, 18, -22], 'gores', 4, 6),
+    gain('Pennant atop the balloon', 2, [-2, -67, 9, -56], 'flag'),
+    swap('Sandbag dropped', 3, [3, -8, 9, 0], 'sandbags', 2, 1),
   ],
 };
 
@@ -61,7 +62,7 @@ export const banner = {
   },
   tweaks: [
     { id: 'emblem', label: 'Banner emblem changed', tier: 2, apply: (v) => { v.emblem = v.emblem === 'sun' ? 'moon' : v.emblem === 'moon' ? 'key' : 'sun'; }, region: () => [-10, -42, 10, -22] },
-    { id: 'tails', label: 'Banner hem reshaped', tier: 3, can: (v) => v.tails === 2, apply: (v) => { v.tails = 1; }, region: () => [-11, -16, 11, -1] },
+    swap('Banner hem reshaped', 3, [-11, -16, 11, -1], 'tails', 2, 1),
   ],
 };
 
@@ -82,8 +83,8 @@ export const planterBed = {
     if (v.cane) { line(g, 28, -14, 28, -42, hsl(40, 40, 50), 1.4); line(g, 20, -14, 28, -42, hsl(40, 40, 50), 1.2); }
   },
   tweaks: [
-    { id: 'n', label: 'A plant pulled from the bed', tier: 2, can: (v) => v.n === 5, apply: (v) => { v.n = 4; }, region: () => [19, -28, 33, -11] },
-    { id: 'cane', label: 'Bean canes in the bed', tier: 2, can: (v) => !v.cane, apply: (v) => { v.cane = true; }, region: () => [18, -44, 31, -13] },
+    swap('A plant pulled from the bed', 2, [19, -28, 33, -11], 'n', 5, 4),
+    gain('Bean canes in the bed', 2, [18, -44, 31, -13], 'cane'),
   ],
 };
 
@@ -99,8 +100,8 @@ export const deckChair = {
     if (v.book) rect(g, -5, -10, 7, 4, hsl(350, 60, 45), INK, 0.5);
   },
   tweaks: [
-    { id: 'stripes', label: 'Deck chair stripes gone', tier: 2, can: (v) => v.stripes, apply: (v) => { v.stripes = false; }, region: () => [-11, -27, 13, -1] },
-    { id: 'book', label: 'Book left on the chair', tier: 3, can: (v) => !v.book, apply: (v) => { v.book = true; }, region: () => [-7, -12, 4, -4] },
+    lose('Deck chair stripes gone', 2, [-11, -27, 13, -1], 'stripes'),
+    gain('Book left on the chair', 3, [-7, -12, 4, -4], 'book'),
   ],
 };
 
@@ -115,8 +116,8 @@ export const skylight = {
   },
   lights: () => [[0, -8, 18, 'window']],
   tweaks: [
-    { id: 'open', label: 'Skylight propped open', tier: 2, can: (v) => !v.open, apply: (v) => { v.open = true; }, region: () => [-14, -31, 14, -14] },
-    { id: 'panes', label: 'Skylight pane count', tier: 3, can: (v) => v.panes === 3, apply: (v) => { v.panes = 2; }, region: () => [-14, -16, 14, 0] },
+    gain('Skylight propped open', 2, [-14, -31, 14, -14], 'open'),
+    swap('Skylight pane count', 3, [-14, -16, 14, 0], 'panes', 3, 2),
   ],
 };
 
@@ -134,8 +135,8 @@ export const woodpile = {
     if (v.axe) { line(g, 16, 0, 22, -16, hsl(30, 40, 35), 1.6); poly(g, [19, -16, 25, -18, 24, -12], hsl(220, 10, 60), INK, 0.6); }
   },
   tweaks: [
-    { id: 'axe', label: 'Axe by the woodpile', tier: 2, can: (v) => !v.axe, apply: (v) => { v.axe = true; }, region: () => [14, -19, 26, 1] },
-    { id: 'rows', label: 'Woodpile stacked higher', tier: 2, can: (v) => v.rows === 3, apply: (v) => { v.rows = 4; }, region: () => [-8, -36, 12, -20] },
+    gain('Axe by the woodpile', 2, [14, -19, 26, 1], 'axe'),
+    swap('Woodpile stacked higher', 2, [-8, -36, 12, -20], 'rows', 3, 4),
   ],
 };
 

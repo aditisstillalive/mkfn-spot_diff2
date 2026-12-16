@@ -1,12 +1,10 @@
 // Hunt HUD: the top bar with the lantern counter, the dusk clock under the panels, the lamp ledger of finds,
 // and the tools card (lantern beams, spark chain, score, misses).
-import { C, SERIF, SANS, W, text, card, lanternIcon, star, fmtTime, measure } from './theme.js';
+import { C, SERIF, SANS, W, text, heading, card, lanternIcon, star, fmtTime, measure } from './theme.js';
 import { KINDS } from '../world/diffKinds.js';
 import { MODS } from '../world/districts.js';
-import { skyColors, sunAt } from '../render/sky.js';
-import { hourOf, daylightLeft, remaining, isFound, starsFor, CHAIN_WINDOW, MISS_COST, HINT_COST } from '../hunt/huntSession.js';
-
-const TIER_WORD = ['', 'bold', 'fair', 'subtle'];
+import { skyColors } from '../render/sky.js';
+import { hourOf, daylightLeft, remaining, starsFor, CHAIN_WINDOW, MISS_COST, HINT_COST } from '../hunt/huntSession.js';
 
 export function drawTopBar(g, h, time) {
   const def = h.def;
@@ -69,7 +67,7 @@ export function drawDuskClock(g, h, time, y = 546) {
   const hour = hourOf(h);
   const left = daylightLeft(h);
   const urgent = hour > 0.8 && h.status === 'play';
-  text(g, 'DAYLIGHT', x0, y + 14, { size: 13, weight: '700', color: C.paperDim, spacing: 2 });
+  heading(g, 'DAYLIGHT', x0, y + 14, C.paperDim);
   text(g, fmtTime(left), x0 + 92, y + 16, { size: 22, weight: '700', font: SERIF, color: urgent ? (Math.sin(time * 8) > 0 ? C.rose : C.ember) : C.lamp });
   text(g, `misses −${MISS_COST}s · beams −${HINT_COST}s`, x0 + 170, y + 14, { size: 12, color: C.mute });
   text(g, 'NIGHTFALL', x1, y + 14, { size: 13, weight: '700', color: C.paperDim, align: 'right', spacing: 2 });
@@ -90,7 +88,6 @@ export function drawDuskClock(g, h, time, y = 546) {
   g.beginPath(); g.roundRect(x0, by, bw, bh, 9); g.strokeStyle = 'rgba(255,200,97,0.5)'; g.lineWidth = 1.2; g.stroke();
   // the sun marker
   const sx = x0 + bw * hour;
-  const sun = sunAt(hour);
   const rg = g.createRadialGradient(sx, by + bh / 2, 2, sx, by + bh / 2, 26);
   rg.addColorStop(0, 'rgba(255,210,120,0.9)');
   rg.addColorStop(1, 'rgba(255,160,60,0)');
@@ -100,13 +97,12 @@ export function drawDuskClock(g, h, time, y = 546) {
   g.fillStyle = hour < 0.6 ? '#fff1b8' : hour < 0.85 ? '#ffb46a' : '#ff7a58';
   g.fill();
   g.strokeStyle = '#3a1c08'; g.lineWidth = 1.5; g.stroke();
-  void sun;
 }
 
 /** The lamp ledger: each find with its kind and subtlety, plus dark slots for the ones still hidden. */
 export function drawLedger(g, h, x, y, w, rows = 5) {
   card(g, x, y, w, 190);
-  text(g, 'LAMP LEDGER', x + 16, y + 26, { size: 13, weight: '700', color: C.gold, spacing: 2 });
+  heading(g, 'LAMP LEDGER', x + 16, y + 26);
   text(g, 'each find, its kind and subtlety ●●●', x + 132, y + 26, { size: 12, color: C.mute });
   const colW = (w - 32) / 2;
   const items = h.found.map((f) => ({ f, d: h.diffs[f.id] }));
@@ -140,38 +136,35 @@ export function drawLedger(g, h, x, y, w, rows = 5) {
 }
 
 /** Tools card: lantern beams left, the spark chain fuse and the score. */
-export function drawTools(g, h, x, y, w, time) {
+export function drawTools(g, h, x, y, w) {
   card(g, x, y, w, 190);
-  text(g, 'LANTERN BEAMS', x + 16, y + 26, { size: 13, weight: '700', color: C.gold, spacing: 2 });
+  heading(g, 'LANTERN BEAMS', x + 16, y + 26);
   text(g, '[H]', x + w - 16, y + 26, { size: 13, weight: '700', color: C.paperDim, align: 'right' });
   const total = h.def.difficulty.hints;
   for (let i = 0; i < total; i++) lanternIcon(g, x + 30 + i * 34, y + 52, 26, i < h.hints, i < h.hints ? 0.8 : 0);
   text(g, h.hint ? 'beam is lit' : h.hints ? 'ready' : 'spent', x + 30 + total * 34, y + 57, { size: 13, color: h.hint ? C.gold : C.mute });
-  text(g, 'SPARK CHAIN', x + 16, y + 100, { size: 13, weight: '700', color: C.gold, spacing: 2 });
+  heading(g, 'SPARK CHAIN', x + 16, y + 100);
   const fuse = h.chain > 0 ? Math.max(0, 1 - (h.elapsed - h.lastFind) / CHAIN_WINDOW) : 0;
   text(g, `×${Math.max(1, h.chain)}`, x + w - 16, y + 102, { size: 22, weight: '700', font: SERIF, color: fuse > 0 ? C.ember : C.mute, align: 'right' });
   g.fillStyle = 'rgba(255,255,255,0.1)';
   g.beginPath(); g.roundRect(x + 16, y + 112, w - 32, 8, 4); g.fill();
   if (fuse > 0) { g.fillStyle = C.ember; g.beginPath(); g.roundRect(x + 16, y + 112, (w - 32) * fuse, 8, 4); g.fill(); }
   text(g, `best ×${h.bestChain}`, x + 16, y + 138, { size: 12, color: C.mute });
-  text(g, 'SCORE', x + 16, y + 172, { size: 13, weight: '700', color: C.paperDim, spacing: 2 });
+  heading(g, 'SCORE', x + 16, y + 172, C.paperDim);
   text(g, h.score.toLocaleString('en-US'), x + w - 16, y + 174, { size: 26, weight: '700', font: SERIF, color: C.lamp, align: 'right' });
-  void time;
 }
 
 /** Status card: misses, the stars this pace would earn, and the controls. */
 export function drawStatus(g, h, x, y, w) {
   card(g, x, y, w, 190);
-  text(g, 'MISSES', x + 16, y + 26, { size: 13, weight: '700', color: C.gold, spacing: 2 });
+  heading(g, 'MISSES', x + 16, y + 26);
   text(g, `${h.misses}`, x + w - 16, y + 28, { size: 22, weight: '700', font: SERIF, color: h.misses ? C.rose : C.paper, align: 'right' });
   text(g, `daylight lost to misses: ${h.misses * MISS_COST}s`, x + 16, y + 48, { size: 12, color: C.mute });
-  text(g, 'PACE', x + 16, y + 82, { size: 13, weight: '700', color: C.gold, spacing: 2 });
+  heading(g, 'PACE', x + 16, y + 82);
   const pace = starsFor({ ...h, status: 'won' });
   for (let i = 0; i < 3; i++) star(g, x + w - 76 + i * 26, y + 76, 10, i < pace);
-  text(g, 'CONTROLS', x + 16, y + 118, { size: 13, weight: '700', color: C.gold, spacing: 2 });
+  heading(g, 'CONTROLS', x + 16, y + 118);
   text(g, 'click either picture to light a lantern', x + 16, y + 140, { size: 12, color: C.paperDim });
   text(g, 'Shift loupe · H beam · P pause · Esc map', x + 16, y + 160, { size: 12, color: C.paperDim });
   text(g, 'M sound', x + 16, y + 180, { size: 12, color: C.paperDim });
 }
-
-export { isFound };

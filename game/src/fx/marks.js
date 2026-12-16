@@ -25,22 +25,22 @@ export function drawFoundMark(g, d, order, age, hour) {
   g.save();
   g.lineCap = 'round';
   g.beginPath(); g.ellipse(d.cx, d.cy, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + sweep);
-  g.strokeStyle = 'rgba(40,20,10,0.65)'; g.lineWidth = 5.5; g.stroke();
+  g.strokeStyle = 'rgba(40,20,10,0.7)'; g.lineWidth = 7; g.stroke();
   g.beginPath(); g.ellipse(d.cx, d.cy, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + sweep);
-  g.strokeStyle = '#ffcf5c'; g.lineWidth = 3; g.stroke();
+  g.strokeStyle = '#ffcf5c'; g.lineWidth = 4; g.stroke();
   g.restore();
   // lantern tag with the find number, hung at the top of the ring
   if (t > 0.3) {
     const ty = d.cy - ry - 2;
-    lanternIcon(g, d.cx, ty - 6, 15, true, 0.6 + hour * 0.4);
+    lanternIcon(g, d.cx, ty - 7, 18, true, 0.6 + hour * 0.4);
     g.save();
-    g.font = 'bold 10px Georgia, serif';
+    g.font = 'bold 11px Georgia, serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillStyle = 'rgba(20,14,30,0.85)';
-    g.beginPath(); g.arc(d.cx + 10, ty - 10, 6.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(20,14,30,0.9)';
+    g.beginPath(); g.arc(d.cx + 12, ty - 12, 7.5, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#ffe2a0';
-    g.fillText(String(order), d.cx + 10, ty - 9.5);
+    g.fillText(String(order), d.cx + 12, ty - 11.5);
     g.restore();
   }
   // sparks for the first second

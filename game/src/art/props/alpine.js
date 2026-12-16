@@ -1,5 +1,6 @@
 // Snowbound Pass props: timber chalets, a snowman, sleds, a cable-car gondola and a little rack railway.
 import { hsl, inkOf, rect, rrect, poly, ellipse, circle, line, groundShadow, wash } from '../paint.js';
+import { gain, lose, swap } from './tweaks.js';
 
 const INK = inkOf();
 
@@ -27,9 +28,9 @@ export const chalet = {
   lights: () => [[-12.5, -24.5, 14, 'window'], [13.5, -24.5, 14, 'window']],
   tweaks: [
     { id: 'shutter', label: 'Shutters repainted', tier: 1, apply: (v) => { v.shutter = (v.shutter + 140) % 360; }, region: () => [-21, -31, 22, -18] },
-    { id: 'wreath', label: 'Wreath in the gable', tier: 2, can: (v) => !v.wreath, apply: (v) => { v.wreath = true; }, region: () => [-7, -52, 7, -39] },
-    { id: 'chimney', label: 'Chimney missing', tier: 2, can: (v) => v.chimney, apply: (v) => { v.chimney = false; }, region: () => [12, -63, 23, -45] },
-    { id: 'balcony', label: 'Balcony rail added', tier: 2, can: (v) => !v.balcony, apply: (v) => { v.balcony = true; }, region: () => [-25, -20, 25, -12] },
+    gain('Wreath in the gable', 2, [-7, -52, 7, -39], 'wreath'),
+    lose('Chimney missing', 2, [12, -63, 23, -45], 'chimney'),
+    gain('Balcony rail added', 2, [-25, -20, 25, -12], 'balcony'),
   ],
 };
 
@@ -49,10 +50,10 @@ export const snowman = {
     if (v.arms) { line(g, -7, -28, -15, -34, hsl(30, 40, 30), 1.3); line(g, 7, -28, 15, -32, hsl(30, 40, 30), 1.3); }
   },
   tweaks: [
-    { id: 'hat', label: 'Snowman lost its hat', tier: 1, can: (v) => v.hat, apply: (v) => { v.hat = false; }, region: () => [-7, -54, 7, -44] },
+    lose('Snowman lost its hat', 1, [-7, -54, 7, -44], 'hat'),
     { id: 'scarf', label: 'Scarf recoloured', tier: 2, apply: (v) => { v.h = (v.h + 150) % 360; }, region: () => [-7, -35, 7, -24] },
-    { id: 'buttons', label: 'A button fell off', tier: 3, can: (v) => v.buttons === 3, apply: (v) => { v.buttons = 2; }, region: () => [-3, -24, 3, -19] },
-    { id: 'arms', label: 'Stick arms missing', tier: 2, can: (v) => v.arms, apply: (v) => { v.arms = false; }, region: () => [-16, -36, 16, -26] },
+    swap('A button fell off', 3, [-3, -24, 3, -19], 'buttons', 3, 2),
+    lose('Stick arms missing', 2, [-16, -36, 16, -26], 'arms'),
   ],
 };
 
@@ -68,8 +69,8 @@ export const sled = {
     if (v.parcel) { rect(g, -8, -15, 10, 7, hsl(140, 40, 40), INK, 0.6); line(g, -3, -15, -3, -8, hsl(0, 80, 55), 1.2); }
   },
   tweaks: [
-    { id: 'parcel', label: 'Parcel on the sled', tier: 2, can: (v) => !v.parcel, apply: (v) => { v.parcel = true; }, region: () => [-10, -17, 4, -7] },
-    { id: 'rope', label: 'Sled rope gone', tier: 3, can: (v) => v.rope, apply: (v) => { v.rope = false; }, region: () => [12, -8, 26, 0] },
+    gain('Parcel on the sled', 2, [-10, -17, 4, -7], 'parcel'),
+    lose('Sled rope gone', 3, [12, -8, 26, 0], 'rope'),
   ],
 };
 
@@ -86,8 +87,8 @@ export const gondola = {
   },
   lights: () => [[0, -20, 20]],
   tweaks: [
-    { id: 'windows', label: 'Cable car window count', tier: 2, can: (v) => v.windows === 3, apply: (v) => { v.windows = 2; }, region: () => [-14, -27, 14, -15] },
-    { id: 'roofLamp', label: 'Lamp on the cable car', tier: 3, can: (v) => !v.roofLamp, apply: (v) => { v.roofLamp = true; }, region: () => [6, -36, 14, -28] },
+    swap('Cable car window count', 2, [-14, -27, 14, -15], 'windows', 3, 2),
+    gain('Lamp on the cable car', 3, [6, -36, 14, -28], 'roofLamp'),
   ],
 };
 
@@ -102,7 +103,7 @@ export const signpost = {
     if (v.snowcap) ellipse(g, 0, -39, 3.5, 1.8, 'rgba(250,252,255,0.95)');
   },
   tweaks: [
-    { id: 'arms', label: 'Signpost arm missing', tier: 2, can: (v) => v.arms === 2, apply: (v) => { v.arms = 1; }, region: () => [-19, -27, 0, -18] },
+    swap('Signpost arm missing', 2, [-19, -27, 0, -18], 'arms', 2, 1),
   ],
 };
 

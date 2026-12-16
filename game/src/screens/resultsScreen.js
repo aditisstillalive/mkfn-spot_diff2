@@ -5,8 +5,8 @@ import { drawPanelAt } from '../render/sky.js';
 import { drawFoundMark, drawMissedMark } from '../fx/marks.js';
 import { KINDS, KIND_IDS } from '../world/diffKinds.js';
 import { SCENES } from '../world/districts.js';
-import { starsFor, hourOf, daylightLeft, isFound } from '../hunt/huntSession.js';
-import { W, H, C, SERIF, text, card, button, inRect, star, fmtTime, lanternIcon } from '../ui/theme.js';
+import { starsFor, hourOf, daylightLeft, isFound, MISS_COST } from '../hunt/huntSession.js';
+import { C, SERIF, text, heading, card, button, inRect, star, fmtTime, lanternIcon, nightPage } from '../ui/theme.js';
 import { recordResult, recordLongNight, progress } from '../save/progress.js';
 import { carryFrom } from '../world/longNight.js';
 import { sfx } from '../audio/synth.js';
@@ -44,11 +44,7 @@ export function createResultsScreen(app, hunt, art, opts = {}) {
   return {
     update() {},
     draw(g) {
-      const bg = g.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#24224f');
-      bg.addColorStop(1, '#0d0e25');
-      g.fillStyle = bg;
-      g.fillRect(0, 0, W, H);
+      nightPage(g, '#24224f', '#0d0e25');
       text(g, hunt.def.name.toUpperCase(), 40, 58, { size: 34, font: SERIF, weight: 'bold', color: C.lamp, spacing: 2 });
       text(g, night ? `Long Night · street ${night.street} · ${hunt.district.name}` : `${hunt.district.name} · scene ${hunt.def.slot + 1} of 4`, 42, 86, { size: 16, color: C.paperDim });
       // the finished copy with every mark
@@ -64,12 +60,10 @@ export function createResultsScreen(app, hunt, art, opts = {}) {
       // kind tally under the picture
       const tally = {};
       for (const d of hunt.diffs) { tally[d.kind] ??= { all: 0, found: 0 }; tally[d.kind].all++; if (isFound(hunt, d.id)) tally[d.kind].found++; }
-      let tx = 40;
-      text(g, 'BY KIND', tx, 584, { size: 13, weight: '700', color: C.gold, spacing: 2 });
-      tx = 40;
+      heading(g, 'BY KIND', 40, 584);
       KIND_IDS.filter((id) => tally[id]).forEach((id, i) => {
         const kd = KINDS[id];
-        const x = tx + (i % 4) * 150, y = 598 + Math.floor(i / 4) * 34;
+        const x = 40 + (i % 4) * 150, y = 598 + Math.floor(i / 4) * 34;
         g.fillStyle = `hsl(${kd.hue},60%,42%)`;
         g.beginPath(); g.roundRect(x, y, 26, 26, 6); g.fill();
         text(g, kd.glyph, x + 13, y + 19, { size: 15, weight: '700', align: 'center', color: '#fff' });
@@ -84,7 +78,7 @@ export function createResultsScreen(app, hunt, art, opts = {}) {
       const rows = [
         ['Daylight left', fmtTime(daylightLeft(hunt))],
         ['Time searching', fmtTime(hunt.elapsed)],
-        ['Misses', `${hunt.misses}  (−${hunt.misses * 4}s)`],
+        ['Misses', `${hunt.misses}  (−${hunt.misses * MISS_COST}s)`],
         ['Lantern beams used', `${hunt.def.difficulty.hints - hunt.hints}`],
         ['Best spark chain', `×${hunt.bestChain}`],
         ['Score', hunt.score.toLocaleString('en-US')],

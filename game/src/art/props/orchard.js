@@ -1,5 +1,6 @@
 // Orchard Terraces props: a windmill, beehives, a scarecrow, hay, carts and picket fences.
 import { hsl, inkOf, rect, rrect, poly, ellipse, circle, line, groundShadow, wash } from '../paint.js';
+import { gain, lose, swap } from './tweaks.js';
 
 const INK = inkOf();
 
@@ -27,9 +28,9 @@ export const windmill = {
   },
   lights: (v) => (v.window ? [[0, -40, 18]] : []),
   tweaks: [
-    { id: 'blades', label: 'Windmill has three sails', tier: 1, can: (v) => v.blades === 4, apply: (v) => { v.blades = 3; }, region: () => [-36, -110, 36, -26] },
-    { id: 'flag', label: 'Flag on the windmill cap', tier: 2, can: (v) => !v.flag, apply: (v) => { v.flag = true; }, region: () => [-3, -96, 11, -82] },
-    { id: 'window', label: 'Windmill window bricked up', tier: 3, can: (v) => v.window, apply: (v) => { v.window = false; }, region: () => [-6, -46, 6, -33] },
+    swap('Windmill has three sails', 1, [-36, -110, 36, -26], 'blades', 4, 3),
+    gain('Flag on the windmill cap', 2, [-3, -96, 11, -82], 'flag'),
+    lose('Windmill window bricked up', 3, [-6, -46, 6, -33], 'window'),
   ],
 };
 
@@ -44,8 +45,8 @@ export const beehive = {
     for (let i = 0; i < v.bees; i++) { const bx = 8 + i * 5, by = -22 + i * 6; ellipse(g, bx, by, 2.2, 1.6, hsl(48, 90, 50), INK, 0.5); ellipse(g, bx, by - 2, 1.5, 1, 'rgba(255,255,255,0.8)'); }
   },
   tweaks: [
-    { id: 'rings', label: 'Hive is shorter', tier: 2, can: (v) => v.rings === 4, apply: (v) => { v.rings = 3; }, region: () => [-6, -29, 6, -20] },
-    { id: 'bees', label: 'Another bee buzzing', tier: 3, can: (v) => v.bees === 1, apply: (v) => { v.bees = 2; }, region: () => [9, -20, 17, -12] },
+    swap('Hive is shorter', 2, [-6, -29, 6, -20], 'rings', 4, 3),
+    swap('Another bee buzzing', 3, [9, -20, 17, -12], 'bees', 1, 2),
   ],
 };
 
@@ -65,9 +66,9 @@ export const scarecrow = {
     if (v.crow) { ellipse(g, 15, -38, 4, 3, hsl(240, 15, 18)); circle(g, 18, -41, 2.2, hsl(240, 15, 18)); poly(g, [20, -41, 23, -40.5, 20, -40], hsl(40, 80, 50)); }
   },
   tweaks: [
-    { id: 'hat', label: 'Scarecrow lost its hat', tier: 1, can: (v) => v.hat, apply: (v) => { v.hat = false; }, region: () => [-11, -56, 11, -45] },
-    { id: 'crow', label: 'Crow on the arm', tier: 2, can: (v) => !v.crow, apply: (v) => { v.crow = true; }, region: () => [10, -44, 24, -34] },
-    { id: 'patch', label: 'Patch on the coat', tier: 3, can: (v) => !v.patch, apply: (v) => { v.patch = true; }, region: () => [-1, -30, 8, -21] },
+    lose('Scarecrow lost its hat', 1, [-11, -56, 11, -45], 'hat'),
+    gain('Crow on the arm', 2, [10, -44, 24, -34], 'crow'),
+    gain('Patch on the coat', 3, [-1, -30, 8, -21], 'patch'),
   ],
 };
 
@@ -87,8 +88,8 @@ export const hayCart = {
     }
   },
   tweaks: [
-    { id: 'pumpkin', label: 'Pumpkin on the cart', tier: 2, can: (v) => !v.pumpkin, apply: (v) => { v.pumpkin = true; }, region: () => [5, -33, 19, -21] },
-    { id: 'wheels', label: 'Cart wheels are solid', tier: 3, can: (v) => v.wheels === 'spoke', apply: (v) => { v.wheels = 'solid'; }, region: () => [-25, -17, 21, 1] },
+    gain('Pumpkin on the cart', 2, [5, -33, 19, -21], 'pumpkin'),
+    swap('Cart wheels are solid', 3, [-25, -17, 21, 1], 'wheels', 'spoke', 'solid'),
   ],
 };
 
@@ -105,7 +106,7 @@ export const fence = {
     }
   },
   tweaks: [
-    { id: 'gate', label: 'Gap in the fence', tier: 2, can: (v) => !v.gate, apply: (v) => { v.gate = true; }, region: () => [-5, -19, 5, 0] },
+    gain('Gap in the fence', 2, [-5, -19, 5, 0], 'gate'),
   ],
 };
 

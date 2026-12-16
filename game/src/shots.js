@@ -38,21 +38,14 @@ export function stageShot(app, name) {
   app.frozen = true;
   app.time = 12;
   if (name === 'title') { app.screen = createTitleScreen(app, { hour: 0.62 }); return; }
-  if (name === 'preview') {
-    // art review: any scene, untouched, at any hour (?shot=preview&n=12&hour=0.5)
-    const q = new URLSearchParams(location.search);
-    const screen = app.startScene(Number(q.get('n') ?? 0), { frozen: true });
-    screen.hunt.elapsed = screen.hunt.daylight * Number(q.get('hour') ?? 0.3);
-    return;
-  }
   if (name === 'map') { app.screen = createMapScreen(app); return; }
   if (name === 'hunt') {
     const screen = app.startScene(CLEARED, { frozen: true });
     playScript(screen.hunt, [
       { t: 12, find: 0 }, { t: 21, find: 2 }, { t: 27, find: 4, side: 'right' }, { t: 45, miss: [300, 200] },
-      { t: 62, find: 1 }, { t: 68, find: 6, side: 'right' },
+      { t: 73, find: 1 }, { t: 78, find: 6, side: 'right' },
     ]);
-    screen.hunt.elapsed = 71;
+    screen.hunt.elapsed = 80;
     return;
   }
   if (name === 'dusk') {
