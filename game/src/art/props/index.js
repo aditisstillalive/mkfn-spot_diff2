@@ -6,8 +6,9 @@ import { orchardProps } from './orchard.js';
 import { harborProps } from './harbor.js';
 import { rooftopProps } from './rooftops.js';
 import { alpineProps } from './alpine.js';
+import { skywardProps } from './skyward.js';
 
-export const PROPS = { ...commonProps, ...canalProps, ...marketProps, ...orchardProps, ...harborProps, ...rooftopProps, ...alpineProps };
+export const PROPS = { ...commonProps, ...canalProps, ...marketProps, ...orchardProps, ...harborProps, ...rooftopProps, ...alpineProps, ...skywardProps };
 
 /** The local bounding box [x0, y0, x1, y1] of a prop variant (before scale and position). */
 export function propBox(type, v) {

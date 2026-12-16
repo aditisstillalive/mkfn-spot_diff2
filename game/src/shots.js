@@ -10,9 +10,10 @@ import { renderSceneArt } from './render/sceneRenderer.js';
 
 const CLEARED = 10;
 const STARS = [3, 3, 2, 3, 3, 2, 3, 3, 3, 2];
+const LONG_NIGHT_SEED = 62; // a run whose fifth street is a foggy canal
 
 function stagedCampaign() {
-  const save = { stars: {}, best: {}, lit: {} };
+  const save = { stars: {}, best: {}, lit: {}, longNight: 6 };
   SCENES.slice(0, CLEARED).forEach((sc, i) => {
     save.stars[sc.id] = STARS[i];
     save.best[sc.id] = 900 + sc.difficulty.diffs * 160 + STARS[i] * 210;
@@ -37,6 +38,13 @@ export function stageShot(app, name) {
   app.frozen = true;
   app.time = 12;
   if (name === 'title') { app.screen = createTitleScreen(app, { hour: 0.62 }); return; }
+  if (name === 'preview') {
+    // art review: any scene, untouched, at any hour (?shot=preview&n=12&hour=0.5)
+    const q = new URLSearchParams(location.search);
+    const screen = app.startScene(Number(q.get('n') ?? 0), { frozen: true });
+    screen.hunt.elapsed = screen.hunt.daylight * Number(q.get('hour') ?? 0.3);
+    return;
+  }
   if (name === 'map') { app.screen = createMapScreen(app); return; }
   if (name === 'hunt') {
     const screen = app.startScene(CLEARED, { frozen: true });
@@ -48,11 +56,12 @@ export function stageShot(app, name) {
     return;
   }
   if (name === 'dusk') {
-    const screen = app.startScene(CLEARED + 3, { frozen: true });
+    // the Long Night, fifth street of a run: a foggy canal at dusk with the lantern beam out
+    const screen = app.startLongNight(5, 20, LONG_NIGHT_SEED, { frozen: true });
     const h = screen.hunt;
     playScript(h, [
       { t: 12, find: 3 }, { t: 18, find: 0 }, { t: 30, find: 5, side: 'right' }, { t: 41, miss: [120, 380] }, { t: 44, find: 7 },
-      { t: 60, find: 2 }, { t: 71, miss: [500, 120] }, { t: 80, hint: true },
+      { t: 60, find: 2 }, { t: 71, miss: [500, 120] }, { t: 80, find: 8 }, { t: 92, hint: true },
     ]);
     h.elapsed = Math.round(h.daylight * 0.8) - h.penalty;
     h.hint.t0 = h.elapsed - 4;

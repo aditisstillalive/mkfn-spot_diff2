@@ -28,6 +28,11 @@ function placeRow(rng, row, out) {
     return;
   }
   const count = rng.int(row.count[0], row.count[1]);
+  if (row.xs) {
+    // fixed slots (banners between arches): a seeded choice of which slots are used
+    for (const x of rng.shuffle(row.xs).slice(0, count)) out.push(makeInstance(rng, rng.weighted(row.types), x, rng.range(y0, y1), rng.range(row.s[0], row.s[1])));
+    return;
+  }
   const slot = (b1 - b0) / count;
   for (let i = 0; i < count; i++) {
     const type = rng.weighted(row.types);
@@ -59,9 +64,11 @@ export function composeScene(district, seed) {
   const sky = [];
   placeSky(rng, district.sky_props, sky);
   placeSky(rng, district.sky_props2, sky);
+  placeSky(rng, district.sky_props3, sky);
   const ground = [];
   for (const row of district.rows) placeRow(rng, row, ground);
-  sky.sort((a, b) => a.y - b.y);
+  // clouds hang furthest back; everything else in the sky by height
+  sky.sort((a, b) => (a.type === 'cloud' ? 0 : 1) - (b.type === 'cloud' ? 0 : 1) || a.y - b.y);
   ground.sort((a, b) => a.y - b.y);
   const instances = [...sky, ...ground].map((inst, i) => ({ ...inst, id: i }));
   return { district: district.id, seed, backdropSeed: seed ^ 0x5bd1e995, snow: !!district.snow, instances };

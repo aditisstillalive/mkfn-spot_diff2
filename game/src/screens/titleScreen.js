@@ -1,13 +1,13 @@
 // Title screen: a whole district painted edge to edge at golden hour, the Lamplight wordmark and the menu.
 import { SW, SH } from '../art/backdrops.js';
 import { drawPanelAt } from '../render/sky.js';
-import { renderSceneArt } from '../render/sceneRenderer.js';
+import { renderPanelArt } from '../render/sceneRenderer.js';
 import { composeScene } from '../world/composer.js';
 import { DISTRICTS, SCENES, TOTAL_DIFFERENCES, districtById } from '../world/districts.js';
 import { KIND_IDS } from '../world/diffKinds.js';
 import { catalogueSize } from '../art/props/index.js';
 import { W, H, C, SERIF, text, button, inRect, lanternIcon, star } from '../ui/theme.js';
-import { totals, nextScene } from '../save/progress.js';
+import { totals, nextScene, progress } from '../save/progress.js';
 import { isMuted, sfx } from '../audio/synth.js';
 
 const COVER = 1280 / SW;
@@ -16,20 +16,22 @@ export function createTitleScreen(app, opts = {}) {
   const def = SCENES[opts.sceneIndex ?? 9];
   const district = districtById(def.district);
   const scene = composeScene(district, def.seed);
-  const art = app.titleArt ?? (app.titleArt = renderSceneArt(scene, { left: scene.instances, right: scene.instances }, app.pixelRatio * COVER).left);
+  const art = app.titleArt ?? (app.titleArt = renderPanelArt(scene, scene.instances, app.pixelRatio * COVER));
   const next = nextScene();
   const t = totals();
   const cat = catalogueSize();
   const buttons = [
     { id: 'continue', x: 84, y: 430, w: 380, h: 62, label: t.cleared ? `Continue — ${next.name}` : 'Begin the evening round', sub: `${districtById(next.district).name} · scene ${next.slot + 1} of 4`, primary: true },
     { id: 'map', x: 84, y: 506, w: 380, h: 50, label: 'District map' },
-    { id: 'sound', x: 84, y: 570, w: 380, h: 50, label: '' },
+    { id: 'night', x: 84, y: 566, w: 380, h: 56, label: 'The Long Night', sub: `endless streets · best ${progress().longNight ?? 0}` },
+    { id: 'sound', x: 84, y: 632, w: 380, h: 46, label: '' },
   ];
   let hot = null;
   const act = (id) => {
     sfx.click();
     if (id === 'continue') app.go('hunt', next.n);
     else if (id === 'map') app.go('map');
+    else if (id === 'night') app.startLongNight();
     else if (id === 'sound') app.toggleMute();
   };
   return {
@@ -59,7 +61,7 @@ export function createTitleScreen(app, opts = {}) {
       text(g, `Lanterns lit ${t.lit} / ${TOTAL_DIFFERENCES}`, 86, 386, { size: 16, weight: '700', color: C.gold });
       star(g, 316, 380, 9, true);
       text(g, `${t.stars} / ${SCENES.length * 3}`, 332, 386, { size: 16, weight: '700', color: C.gold });
-      buttons[2].label = `Sound: ${isMuted() ? 'off' : 'on'}  (M)`;
+      buttons[3].label = `Sound: ${isMuted() ? 'off' : 'on'}  (M)`;
       for (const b of buttons) button(g, b, { hot: hot === b.id, primary: b.primary });
       // catalogue strip
       g.fillStyle = 'rgba(10,10,32,0.78)';

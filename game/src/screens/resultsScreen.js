@@ -7,24 +7,36 @@ import { KINDS, KIND_IDS } from '../world/diffKinds.js';
 import { SCENES } from '../world/districts.js';
 import { starsFor, hourOf, daylightLeft, isFound } from '../hunt/huntSession.js';
 import { W, H, C, SERIF, text, card, button, inRect, star, fmtTime, lanternIcon } from '../ui/theme.js';
-import { recordResult, progress } from '../save/progress.js';
+import { recordResult, recordLongNight, progress } from '../save/progress.js';
+import { carryFrom } from '../world/longNight.js';
 import { sfx } from '../audio/synth.js';
+
+const streetsLabel = (n) => `${n} ${n === 1 ? 'street' : 'streets'}`;
 
 export function createResultsScreen(app, hunt, art, opts = {}) {
   const stars = starsFor(hunt);
   const won = hunt.status === 'won';
-  const prevBest = progress().best[hunt.def.id] ?? 0;
-  if (!opts.noSave) recordResult(hunt.def.id, { stars, score: won ? hunt.score : 0, lit: hunt.found.length });
-  const hasNext = won && hunt.def.n + 1 < SCENES.length;
+  const night = hunt.def.longNight;
+  const prevBest = night ? progress().longNight ?? 0 : progress().best[hunt.def.id] ?? 0;
+  if (night && !opts.noSave) recordLongNight(won ? night.street : night.street - 1);
+  else if (!opts.noSave) recordResult(hunt.def.id, { stars, score: won ? hunt.score : 0, lit: hunt.found.length });
+  const hasNext = won && (night || hunt.def.n + 1 < SCENES.length);
+  const nextSub = night ? `street ${night.street + 1} · +${carryFrom(daylightLeft(hunt))}s carried` : hasNext ? SCENES[hunt.def.n + 1].name : '';
   const buttons = [
-    ...(hasNext ? [{ id: 'next', x: 700, y: 680, w: 250, h: 58, label: 'Next scene ›', sub: SCENES[hunt.def.n + 1].name, primary: true }] : []),
-    { id: 'retry', x: hasNext ? 964 : 700, y: 680, w: hasNext ? 140 : 250, h: 58, label: won ? 'Replay' : 'Try again', primary: !hasNext },
-    { id: 'map', x: hasNext ? 1118 : 964, y: 680, w: hasNext ? 142 : 140, h: 58, label: 'Map' },
+    ...(hasNext ? [{ id: 'next', x: 700, y: 680, w: 250, h: 58, label: night ? 'Next street ›' : 'Next scene ›', sub: nextSub, primary: true }] : []),
+    { id: 'retry', x: hasNext ? 964 : 700, y: 680, w: hasNext ? 140 : 250, h: 58, label: night ? 'New run' : won ? 'Replay' : 'Try again', primary: !hasNext },
+    { id: 'map', x: hasNext ? 1118 : 964, y: 680, w: hasNext ? 142 : 140, h: 58, label: night ? 'Title' : 'Map' },
   ];
   let hot = null;
   const hour = hourOf(hunt);
   const act = (id) => {
     sfx.click();
+    if (night) {
+      if (id === 'next') app.startLongNight(night.street + 1, carryFrom(daylightLeft(hunt)), night.runSeed);
+      else if (id === 'retry') app.startLongNight();
+      else app.go('title');
+      return;
+    }
     if (id === 'next') app.go('hunt', hunt.def.n + 1);
     else if (id === 'retry') app.go('hunt', hunt.def.n);
     else app.go('map');
@@ -38,7 +50,7 @@ export function createResultsScreen(app, hunt, art, opts = {}) {
       g.fillStyle = bg;
       g.fillRect(0, 0, W, H);
       text(g, hunt.def.name.toUpperCase(), 40, 58, { size: 34, font: SERIF, weight: 'bold', color: C.lamp, spacing: 2 });
-      text(g, `${hunt.district.name} · scene ${hunt.def.slot + 1} of 4`, 42, 86, { size: 16, color: C.paperDim });
+      text(g, night ? `Long Night · street ${night.street} · ${hunt.district.name}` : `${hunt.district.name} · scene ${hunt.def.slot + 1} of 4`, 42, 86, { size: 16, color: C.paperDim });
       // the finished copy with every mark
       const k = 0.98, px = 40, py = 110;
       g.save();
@@ -76,7 +88,9 @@ export function createResultsScreen(app, hunt, art, opts = {}) {
         ['Lantern beams used', `${hunt.def.difficulty.hints - hunt.hints}`],
         ['Best spark chain', `×${hunt.bestChain}`],
         ['Score', hunt.score.toLocaleString('en-US')],
-        ['Best on this scene', Math.max(prevBest, won ? hunt.score : 0).toLocaleString('en-US')],
+        night
+          ? ['Longest night', streetsLabel(Math.max(prevBest, won ? night.street : night.street - 1))]
+          : ['Best on this scene', Math.max(prevBest, won ? hunt.score : 0).toLocaleString('en-US')],
       ];
       rows.forEach(([a, b], i) => {
         const y = 330 + i * 40;

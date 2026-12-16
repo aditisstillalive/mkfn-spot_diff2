@@ -2,6 +2,7 @@
 // and the tools card (lantern beams, spark chain, score, misses).
 import { C, SERIF, SANS, W, text, card, lanternIcon, star, fmtTime, measure } from './theme.js';
 import { KINDS } from '../world/diffKinds.js';
+import { MODS } from '../world/districts.js';
 import { skyColors, sunAt } from '../render/sky.js';
 import { hourOf, daylightLeft, remaining, isFound, starsFor, CHAIN_WINDOW, MISS_COST, HINT_COST } from '../hunt/huntSession.js';
 
@@ -12,7 +13,22 @@ export function drawTopBar(g, h, time) {
   lanternIcon(g, 34, 38, 30, true, 0.8);
   text(g, def.name.toUpperCase(), 56, 34, { size: 26, font: SERIF, weight: 'bold', color: C.lamp, spacing: 1.5 });
   const pips = '◆'.repeat(Math.min(3, 1 + Math.floor(def.n / 8))) + '◇'.repeat(2 - Math.min(2, Math.floor(def.n / 8)));
-  text(g, `${h.district.name} · scene ${def.slot + 1} of 4 · ${pips} · ${h.diffs.length} differences`, 57, 58, { size: 14, color: C.paperDim });
+  const sub = def.longNight
+    ? `Long Night · street ${def.longNight.street} · ${h.district.name} · ${h.diffs.length} differences`
+    : `${h.district.name} · scene ${def.slot + 1} of 4 · ${pips} · ${h.diffs.length} differences`;
+  text(g, sub, 57, 58, { size: 14, color: C.paperDim });
+  // scene conditions as chips after the subtitle
+  let mx = 57 + measure(g, sub, 14) + 12;
+  for (const m of def.mods ?? []) {
+    const info = MODS[m];
+    const label = `${info.glyph} ${info.label}`;
+    const w = measure(g, label, 12, SANS, '700') + 16;
+    g.fillStyle = 'rgba(111,214,196,0.18)';
+    g.beginPath(); g.roundRect(mx, 44, w, 20, 10); g.fill();
+    g.strokeStyle = 'rgba(111,214,196,0.6)'; g.lineWidth = 1; g.stroke();
+    text(g, label, mx + 8, 58, { size: 12, weight: '700', color: C.teal });
+    mx += w + 6;
+  }
   // lantern row: one per difference
   const n = h.diffs.length;
   const gap = 27;
@@ -26,7 +42,14 @@ export function drawTopBar(g, h, time) {
   // big remaining counter
   const left = remaining(h);
   card(g, W - 156, 8, 140, 60, { r: 10, fill: 'rgba(255,200,97,0.12)', line: 'rgba(255,200,97,0.55)' });
-  text(g, String(left), W - 112, 56, { size: 46, font: SERIF, weight: 'bold', color: left ? C.gold : C.teal, align: 'center' });
+  // the counter jumps when a lantern is lit
+  const sinceFind = h.found.length ? h.elapsed - h.found[h.found.length - 1].t : 9;
+  const pop = sinceFind < 0.4 ? 1 + 0.35 * Math.sin((sinceFind / 0.4) * Math.PI) : 1;
+  g.save();
+  g.translate(W - 112, 40);
+  g.scale(pop, pop);
+  text(g, String(left), 0, 16, { size: 46, font: SERIF, weight: 'bold', color: left ? C.gold : C.teal, align: 'center' });
+  g.restore();
   text(g, 'LEFT', W - 56, 34, { size: 15, weight: '700', color: C.paper, align: 'center', spacing: 2 });
   text(g, `of ${n}`, W - 56, 54, { size: 13, color: C.paperDim, align: 'center' });
 }

@@ -34,6 +34,12 @@ export function recordResult(sceneId, { stars, score, lit }) {
   saveProgress();
 }
 
+/** Long Night keeps only the most streets survived in one run. */
+export function recordLongNight(streets) {
+  state.longNight = Math.max(state.longNight ?? 0, streets);
+  saveProgress();
+}
+
 /** A scene is open when it is the first, or the scene before it has at least one star. */
 export const isUnlocked = (n) => n === 0 || (state.stars[SCENES[n - 1].id] ?? 0) > 0;
 

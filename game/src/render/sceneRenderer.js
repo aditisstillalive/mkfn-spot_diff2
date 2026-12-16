@@ -73,11 +73,13 @@ function paintGlow(list, scale) {
   return c;
 }
 
+/** Paints one panel (a list of instances) into its cached day, night and glow layers. */
+export function renderPanelArt(scene, list, scale = 1) {
+  const day = paintWorld(scene, list, scale);
+  return { day, night: paintNight(day), glow: paintGlow(list, scale), scale };
+}
+
 /** Paints both panels of a planted scene into their cached layers at the given pixel scale. */
 export function renderSceneArt(scene, planted, scale = 1) {
-  const side = (list) => {
-    const day = paintWorld(scene, list, scale);
-    return { day, night: paintNight(day), glow: paintGlow(list, scale), scale };
-  };
-  return { left: side(planted.left), right: side(planted.right), scale };
+  return { left: renderPanelArt(scene, planted.left, scale), right: renderPanelArt(scene, planted.right, scale), scale };
 }

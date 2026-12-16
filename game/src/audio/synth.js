@@ -88,6 +88,7 @@ export const sfx = {
   win() { [0, 4, 7, 12, 16].forEach((st, i) => tone(392 * Math.pow(2, st / 12), { type: 'triangle', t: i * 0.11, dur: 0.9, vol: 0.2 })); },
   nightfall() { tone(110, { type: 'sine', dur: 2.5, vol: 0.35, attack: 0.02 }); tone(164.8, { type: 'sine', dur: 2.2, vol: 0.18, t: 0.05 }); },
   sputter() { noise({ dur: 0.5, vol: 0.18, freq: 300, q: 0.8, sweep: 0.5 }); },
+  tick() { tone(1320, { type: 'square', dur: 0.03, vol: 0.05 }); noise({ dur: 0.04, vol: 0.05, freq: 3000, q: 4 }); },
 };
 
 /** Evening crickets: soft chirp trains whose density follows the hour (0 = afternoon, 1 = night). */

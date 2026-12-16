@@ -4,9 +4,11 @@ import { SW, SH } from '../art/backdrops.js';
 import { drawPanelAt } from '../render/sky.js';
 import { renderSceneArt } from '../render/sceneRenderer.js';
 import { drawFoundMark, drawMissMark, drawMissedMark, drawHintBeam } from '../fx/marks.js';
-import { tickHunt, clickHunt, useHint, hourOf, isFound, MISS_COST } from '../hunt/huntSession.js';
+import { drawFog, drawSnow, drawUrgency } from '../fx/weather.js';
+import { tickHunt, clickHunt, useHint, hourOf, isFound, daylightLeft, MISS_COST } from '../hunt/huntSession.js';
 import { drawTopBar, drawPanelLabels, drawDuskClock, drawLedger, drawTools, drawStatus } from '../ui/hud.js';
-import { PANELS, W, H, C, SERIF, text, card } from '../ui/theme.js';
+import { PANELS, W, H, C, SERIF, text, card, measure } from '../ui/theme.js';
+import { MODS } from '../world/districts.js';
 import { sfx, setDusk } from '../audio/synth.js';
 
 const panelAt = (p) => {
@@ -25,6 +27,12 @@ export function createHuntScreen(app, hunt, opts = {}) {
   let endAt = null;
   let banner = null; // { text, sub, t }
   const dayPair = hunt.district.sky.day;
+  const mods = hunt.def.mods ?? [];
+  let lastTick = -1;
+  if (!opts.frozen) {
+    const cond = mods.map((m) => MODS[m].note).join(' · ');
+    banner = { text: hunt.def.name, sub: `${hunt.diffs.length} differences before nightfall${cond ? ` · ${cond}` : ''}`, t: app.time };
+  }
 
   function drain() {
     for (const e of hunt.events.splice(0)) {
@@ -43,6 +51,9 @@ export function createHuntScreen(app, hunt, opts = {}) {
     g.translate(o.x, o.y);
     g.beginPath(); g.rect(0, 0, SW, SH); g.clip();
     drawPanelAt(g, art[side], hour, app.time, dayPair, app.grain);
+    if (mods.includes('snow')) drawSnow(g, app.time);
+    if (mods.includes('fog')) drawFog(g, app.time, hour);
+    if (hunt.status === 'play') drawUrgency(g, app.time, Math.min(1, Math.max(0, (hour - 0.8) / 0.12)));
     if (hunt.hint) drawHintBeam(g, hunt.diffs[hunt.hint.id], hunt.elapsed - hunt.hint.t0, SW, SH, app.time);
     for (const f of hunt.found) {
       const t0 = findTimes.get(f.id);
@@ -86,6 +97,9 @@ export function createHuntScreen(app, hunt, opts = {}) {
       if (!paused && !opts.frozen) tickHunt(hunt, dt);
       drain();
       setDusk(hourOf(hunt), hunt.status === 'play' && !paused);
+      // the last fifth of daylight ticks like a clock
+      const secs = Math.ceil(daylightLeft(hunt));
+      if (hunt.status === 'play' && !paused && hourOf(hunt) > 0.8 && secs !== lastTick) { lastTick = secs; sfx.tick(); }
       if (endAt !== null && app.time >= endAt) app.showResults(hunt, art);
     },
     draw(g) {
@@ -108,7 +122,8 @@ export function createHuntScreen(app, hunt, opts = {}) {
       if (banner && app.time - banner.t < 2.4) {
         const a = Math.min(1, (2.4 - (app.time - banner.t)) * 2);
         g.save(); g.globalAlpha = a;
-        card(g, W / 2 - 230, 250, 460, 92, { fill: 'rgba(16,16,40,0.92)', line: C.gold });
+        const bw = Math.max(460, measure(g, banner.sub, 15) + 60);
+        card(g, W / 2 - bw / 2, 250, bw, 92, { fill: 'rgba(16,16,40,0.92)', line: C.gold });
         text(g, banner.text, W / 2, 292, { size: 30, font: SERIF, weight: 'bold', color: C.lamp, align: 'center' });
         text(g, banner.sub, W / 2, 322, { size: 15, color: C.paperDim, align: 'center' });
         g.restore();

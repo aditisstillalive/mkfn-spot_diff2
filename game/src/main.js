@@ -3,6 +3,7 @@ import { W, H } from './ui/theme.js';
 import { makeGrain } from './art/paint.js';
 import { SW, SH } from './art/backdrops.js';
 import { SCENES, districtById } from './world/districts.js';
+import { longNightScene } from './world/longNight.js';
 import { createHunt } from './hunt/huntSession.js';
 import { createHuntScreen } from './screens/huntScreen.js';
 import { createTitleScreen } from './screens/titleScreen.js';
@@ -31,6 +32,11 @@ const app = {
   },
   startScene(n, opts) {
     const def = SCENES[n];
+    app.screen = createHuntScreen(app, createHunt(def, districtById(def.district)), opts);
+    return app.screen;
+  },
+  startLongNight(street = 1, carry = 0, runSeed = (Date.now() % 100000) + 1, opts) {
+    const def = longNightScene(street, carry, runSeed);
     app.screen = createHuntScreen(app, createHunt(def, districtById(def.district)), opts);
     return app.screen;
   },
@@ -80,6 +86,8 @@ function frame(now) {
   app.screen.draw(g);
   requestAnimationFrame(frame);
 }
+
+if (params.has('debug')) window.lamplight = app; // play-test hook: lets an automated test read hit areas
 
 loadProgress();
 setMuted(!!progress().muted);

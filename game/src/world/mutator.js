@@ -66,8 +66,10 @@ function applyChange(inst, c, rng) {
       break;
     }
     case 'resize': {
+      // big props change less, so a resize stays something you have to look for
       const grewUp = rng.chance(0.6);
-      after.s *= grewUp ? 1.32 : 0.74;
+      const big = area(instanceBox(inst)) > 2500;
+      after.s *= grewUp ? (big ? 1.16 : 1.3) : big ? 0.86 : 0.76;
       region = union(instanceBox(inst), instanceBox(after));
       label = `${p.name} ${grewUp ? 'grew' : 'shrank'}`;
       break;
